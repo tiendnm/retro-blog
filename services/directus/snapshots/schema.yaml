@@ -148,6 +148,30 @@ collections:
       versioning: false
     schema:
       name: tags
+  - collection: pages
+    meta:
+      accountability: all
+      archive_app_filter: true
+      archive_field: null
+      archive_value: null
+      collapse: open
+      collection: pages
+      color: null
+      display_template: '{{title}}'
+      group: null
+      hidden: false
+      icon: description
+      item_duplication_fields: null
+      note: Trang tĩnh do Editor quản lý (Giới thiệu, Liên hệ, Chính sách riêng tư…) — hiện ở chân trang.
+      preview_url: null
+      singleton: false
+      sort: 11
+      sort_field: null
+      translations: null
+      unarchive_value: null
+      versioning: false
+    schema:
+      name: pages
 fields:
   - collection: authors
     field: id
@@ -1687,6 +1711,380 @@ fields:
       validation: null
       validation_message: null
       width: full
+  - collection: pages
+    field: id
+    type: uuid
+    meta:
+      collection: pages
+      conditions: null
+      display: null
+      display_options: null
+      field: id
+      group: null
+      hidden: true
+      interface: input
+      note: null
+      options: null
+      readonly: true
+      required: false
+      searchable: true
+      sort: 1
+      special: 
+        - uuid
+      translations: null
+      validation: null
+      validation_message: null
+      width: full
+    schema:
+      name: id
+      table: pages
+      data_type: uuid
+      default_value: null
+      max_length: null
+      numeric_precision: null
+      numeric_scale: null
+      is_nullable: false
+      is_unique: true
+      is_indexed: false
+      is_primary_key: true
+      is_generated: false
+      generation_expression: null
+      has_auto_increment: false
+      foreign_key_table: null
+      foreign_key_column: null
+  - collection: pages
+    field: title
+    type: string
+    meta:
+      collection: pages
+      conditions: null
+      display: null
+      display_options: null
+      field: title
+      group: null
+      hidden: false
+      interface: input
+      note: null
+      options: null
+      readonly: false
+      required: true
+      searchable: true
+      sort: 2
+      special: null
+      translations: null
+      validation: null
+      validation_message: null
+      width: full
+    schema:
+      name: title
+      table: pages
+      data_type: character varying
+      default_value: null
+      max_length: 255
+      numeric_precision: null
+      numeric_scale: null
+      is_nullable: false
+      is_unique: false
+      is_indexed: false
+      is_primary_key: false
+      is_generated: false
+      generation_expression: null
+      has_auto_increment: false
+      foreign_key_table: null
+      foreign_key_column: null
+  - collection: pages
+    field: slug
+    type: string
+    meta:
+      collection: pages
+      conditions: null
+      display: null
+      display_options: null
+      field: slug
+      group: null
+      hidden: false
+      interface: input
+      note: "Đường dẫn: chữ thường, không dấu, dùng gạch nối (vd: gioi-thieu → /gioi-thieu). Không đặt trùng đường dẫn có sẵn của site (posts, category, tag, author, archive, page, search, categories, rss.xml…) — các đường dẫn đó luôn thắng."
+      options: 
+        slug: true
+        trim: true
+      readonly: false
+      required: true
+      searchable: true
+      sort: 3
+      special: null
+      translations: null
+      validation: null
+      validation_message: null
+      width: full
+    schema:
+      name: slug
+      table: pages
+      data_type: character varying
+      default_value: null
+      max_length: 255
+      numeric_precision: null
+      numeric_scale: null
+      is_nullable: false
+      is_unique: true
+      is_indexed: false
+      is_primary_key: false
+      is_generated: false
+      generation_expression: null
+      has_auto_increment: false
+      foreign_key_table: null
+      foreign_key_column: null
+  - collection: pages
+    field: body
+    type: text
+    meta:
+      collection: pages
+      conditions: null
+      display: null
+      display_options: null
+      field: body
+      group: null
+      hidden: false
+      interface: input-rich-text-html
+      note: null
+      options:
+        toolbar:
+          - h2
+          - h3
+          - h4
+          - bold
+          - italic
+          - strikethrough
+          - alignleft
+          - aligncenter
+          - alignright
+          - bullist
+          - numlist
+          - blockquote
+          - customLink
+          - unlink
+          - customImage
+          - table
+          - hr
+          - code
+          - removeformat
+          - undo
+          - redo
+          - fullscreen
+        tinymceOverrides:
+          object_resizing: img
+          formats:
+            alignleft:
+              - selector: p,h2,h3,h4,blockquote,li,td,th
+                classes: align-left
+              - selector: img
+                collapsed: false
+                classes: align-left
+            aligncenter:
+              - selector: p,h2,h3,h4,blockquote,li,td,th
+                classes: align-center
+              - selector: img
+                collapsed: false
+                classes: align-center
+            alignright:
+              - selector: p,h2,h3,h4,blockquote,li,td,th
+                classes: align-right
+              - selector: img
+                collapsed: false
+                classes: align-right
+          content_style: 'img{max-width:100%;height:auto}.align-left{text-align:left}.align-center{text-align:center}.align-right{text-align:right}img.align-left,img.align-center,img.align-right{display:block;max-width:100%;height:auto}img.align-left{margin-right:auto}img.align-center{margin-left:auto;margin-right:auto}img.align-right{margin-left:auto}div.mce-resizehandle{background-color:#4099ff;border:1px solid #fff;box-sizing:border-box;height:10px;position:absolute;width:10px;z-index:10000}#mceResizeHandlenw{cursor:nwse-resize}#mceResizeHandlene{cursor:nesw-resize}#mceResizeHandlese{cursor:nwse-resize}#mceResizeHandlesw{cursor:nesw-resize}.mce-clonedresizable{outline:1px dashed #4099ff;opacity:.6;position:absolute;z-index:10000}img[data-mce-selected]{outline:2px solid #4099ff}'
+      readonly: false
+      required: false
+      searchable: true
+      sort: 4
+      special: null
+      translations: null
+      validation: null
+      validation_message: null
+      width: full
+    schema:
+      name: body
+      table: pages
+      data_type: text
+      default_value: null
+      max_length: null
+      numeric_precision: null
+      numeric_scale: null
+      is_nullable: true
+      is_unique: false
+      is_indexed: false
+      is_primary_key: false
+      is_generated: false
+      generation_expression: null
+      has_auto_increment: false
+      foreign_key_table: null
+      foreign_key_column: null
+  - collection: pages
+    field: description
+    type: text
+    meta:
+      collection: pages
+      conditions: null
+      display: null
+      display_options: null
+      field: description
+      group: null
+      hidden: false
+      interface: input-multiline
+      note: "Mô tả ngắn cho công cụ tìm kiếm và khi chia sẻ link (meta description). Để trống → dùng mô tả mặc định của site."
+      options: null
+      readonly: false
+      required: false
+      searchable: true
+      sort: 5
+      special: null
+      translations: null
+      validation: null
+      validation_message: null
+      width: full
+    schema:
+      name: description
+      table: pages
+      data_type: text
+      default_value: null
+      max_length: null
+      numeric_precision: null
+      numeric_scale: null
+      is_nullable: true
+      is_unique: false
+      is_indexed: false
+      is_primary_key: false
+      is_generated: false
+      generation_expression: null
+      has_auto_increment: false
+      foreign_key_table: null
+      foreign_key_column: null
+  - collection: pages
+    field: status
+    type: string
+    meta:
+      collection: pages
+      conditions: null
+      display: null
+      display_options: null
+      field: status
+      group: null
+      hidden: false
+      interface: select-dropdown
+      note: "Draft = nháp (ẩn khỏi site). Published = công khai và hiện ở chân trang sau khi site rebuild."
+      options: 
+        choices:
+          - text: Draft
+            value: draft
+          - text: Published
+            value: published
+      readonly: false
+      required: true
+      searchable: true
+      sort: 6
+      special: null
+      translations: null
+      validation: null
+      validation_message: null
+      width: half
+    schema:
+      name: status
+      table: pages
+      data_type: character varying
+      default_value: draft
+      max_length: 255
+      numeric_precision: null
+      numeric_scale: null
+      is_nullable: false
+      is_unique: false
+      is_indexed: false
+      is_primary_key: false
+      is_generated: false
+      generation_expression: null
+      has_auto_increment: false
+      foreign_key_table: null
+      foreign_key_column: null
+  - collection: pages
+    field: sort
+    type: integer
+    meta:
+      collection: pages
+      conditions: null
+      display: null
+      display_options: null
+      field: sort
+      group: null
+      hidden: false
+      interface: input
+      note: "Thứ tự hiện ở chân trang (nhỏ trước). Để trống → xếp cuối, theo tiêu đề."
+      options: null
+      readonly: false
+      required: false
+      searchable: true
+      sort: 7
+      special: null
+      translations: null
+      validation: null
+      validation_message: null
+      width: half
+    schema:
+      name: sort
+      table: pages
+      data_type: integer
+      default_value: null
+      max_length: null
+      numeric_precision: 32
+      numeric_scale: 0
+      is_nullable: true
+      is_unique: false
+      is_indexed: false
+      is_primary_key: false
+      is_generated: false
+      generation_expression: null
+      has_auto_increment: false
+      foreign_key_table: null
+      foreign_key_column: null
+  - collection: pages
+    field: date_updated
+    type: timestamp
+    meta:
+      collection: pages
+      conditions: null
+      display: datetime
+      display_options: null
+      field: date_updated
+      group: null
+      hidden: false
+      interface: datetime
+      note: "Hệ thống tự cập nhật mỗi lần sửa."
+      options: null
+      readonly: true
+      required: false
+      searchable: true
+      sort: 8
+      special: 
+        - date-updated
+      translations: null
+      validation: null
+      validation_message: null
+      width: half
+    schema:
+      name: date_updated
+      table: pages
+      data_type: timestamp with time zone
+      default_value: null
+      max_length: null
+      numeric_precision: null
+      numeric_scale: null
+      is_nullable: true
+      is_unique: false
+      is_indexed: false
+      is_primary_key: false
+      is_generated: false
+      generation_expression: null
+      has_auto_increment: false
+      foreign_key_table: null
+      foreign_key_column: null
 systemFields: []
 relations:
   - collection: authors

@@ -77,6 +77,19 @@
 | footer_text | text | ❌ | Chữ footer | `{year}` → năm hiện tại |
 | default_og_image | media | ❌ | Ảnh chia sẻ mặc định | khuyến nghị 1200×630; trống → ảnh tĩnh mặc định |
 
+### 2.7. Page (Trang tĩnh)
+
+> Trang độc lập do Editor soạn (Giới thiệu, Liên hệ, Chính sách riêng tư…), hiện ở `/<slug>` và liên kết ở chân trang. Không thuộc chuyên mục/tác giả/thẻ; không vào RSS.
+
+| Field | Kiểu (trung lập) | Bắt buộc | Mô tả | Ràng buộc |
+|---|---|---|---|---|
+| title | text | ✅ | Tiêu đề trang | |
+| slug | text | ✅ | Đường dẫn `/<slug>` | duy nhất; không trùng đường dẫn có sẵn của site (`posts`, `search`, `rss.xml`…) — trang trùng bị bỏ qua |
+| body | rich text (HTML) | ❌ | Nội dung | làm sạch như Post.body (ADR-0011) |
+| description | text | ❌ | Meta description | trống → mô tả mặc định của site |
+| status | enum | ✅ | draft / published | chỉ `published` công khai |
+| sort | integer | ❌ | Thứ tự ở chân trang (nhỏ trước) | trống → xếp cuối, theo tiêu đề |
+
 ## 3. Quan hệ giữa các loại nội dung
 
 > Khớp với [03b §2](./03b-domain-model.md).

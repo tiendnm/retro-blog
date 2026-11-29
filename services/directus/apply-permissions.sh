@@ -61,6 +61,14 @@ if [ "${HAS_SS:-0}" = "0" ] || [ -z "$HAS_SS" ]; then
   api POST /permissions "{\"policy\":\"$PUB\",\"collection\":\"site_settings\",\"action\":\"read\",\"fields\":[\"site_name\",\"description\",\"footer_text\",\"default_og_image\"],\"permissions\":{}}" >/dev/null
 fi
 
+# ---- PUBLIC: pages (trang tĩnh Giới thiệu/Liên hệ/Chính sách…; idempotent riêng) ----
+# Chỉ trang status=published; allowlist KHÔNG có 'status'. date_updated → <lastmod> sitemap.
+HAS_PG=$(api GET "/permissions?filter[policy][_eq]=$PUB&filter[collection][_eq]=pages&aggregate[count]=id" | val count id)
+if [ "${HAS_PG:-0}" = "0" ] || [ -z "$HAS_PG" ]; then
+  echo "-> tạo Public read pages"
+  api POST /permissions "{\"policy\":\"$PUB\",\"collection\":\"pages\",\"action\":\"read\",\"fields\":[\"id\",\"title\",\"slug\",\"body\",\"description\",\"sort\",\"date_updated\"],\"permissions\":{\"status\":{\"_eq\":\"published\"}}}" >/dev/null
+fi
+
 # ---- PUBLIC: Tags (Sprint 11 — 03c §2.4; idempotent riêng) ----
 # Chỉ lộ tag CÓ ÍT NHẤT MỘT bài đã xuất bản và dòng nối của bài đã xuất bản → tên tag/quan hệ của bài nháp không lộ.
 # LƯU Ý (Directus 11.3.5): `$NOW` lồng trong đường o2m `tags → posts` sinh SQL sai (lỗi 500 "unnamed portal parameter"),
@@ -128,6 +136,14 @@ if [ -n "$ED_POL" ] && { [ "${HAS_ETAG:-0}" = "0" ] || [ -z "$HAS_ETAG" ]; }; th
     for a in create read update delete; do
       api POST /permissions "{\"policy\":\"$ED_POL\",\"collection\":\"$c\",\"action\":\"$a\",\"fields\":[\"*\"]}" >/dev/null
     done
+  done
+fi
+# ---- EDITOR: pages (CRUD đầy đủ) ----
+HAS_EPG=$(api GET "/permissions?filter[policy][_eq]=$ED_POL&filter[collection][_eq]=pages&aggregate[count]=id" | val count id)
+if [ -n "$ED_POL" ] && { [ "${HAS_EPG:-0}" = "0" ] || [ -z "$HAS_EPG" ]; }; then
+  echo "-> tạo Editor permissions pages"
+  for a in create read update delete; do
+    api POST /permissions "{\"policy\":\"$ED_POL\",\"collection\":\"pages\",\"action\":\"$a\",\"fields\":[\"*\"]}" >/dev/null
   done
 fi
 echo "DONE"

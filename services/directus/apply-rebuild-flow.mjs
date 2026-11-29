@@ -11,7 +11,7 @@ const PASSWORD = process.env.ADMIN_PASSWORD;
 const WEBHOOK_URL = process.env.REBUILD_WEBHOOK_URL || 'http://web:9000/rebuild';
 const TOKEN = process.env.REBUILD_TOKEN;
 const FLOW_NAME = 'Rebuild on publish';
-const COLLECTIONS = ['posts', 'categories', 'authors', 'site_settings', 'tags'];
+const COLLECTIONS = ['posts', 'categories', 'authors', 'site_settings', 'tags', 'pages'];
 
 if (!EMAIL || !PASSWORD) {
   console.error('❌ cần ADMIN_EMAIL/ADMIN_PASSWORD');

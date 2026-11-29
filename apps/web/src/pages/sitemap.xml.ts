@@ -6,13 +6,17 @@
 // `<lastmod>`: bài = date_updated (rơi về published_at nếu chưa sửa lần nào); trang chủ = lastmod mới nhất. Chuyên mục không gắn lastmod.
 // Nguồn URL: thin client sẵn có (KHÔNG đổi hợp đồng). Địa chỉ tuyệt đối lấy từ `site` (= PUBLIC_SITE_URL).
 import type { APIRoute } from 'astro';
-import { listPostSitemapEntries, listCategoryInfos } from '../lib/directus';
+import { listPostSitemapEntries, listCategoryInfos, listPageLinks } from '../lib/directus';
 import { isCategoryIndexable } from '../lib/indexing';
 import { buildSitemapXml, type SitemapEntry } from '../lib/sitemap';
 
 export const GET: APIRoute = async ({ site }) => {
   const base = (site?.href ?? 'http://localhost:4321/').replace(/\/$/, '');
-  const [posts, categories] = await Promise.all([listPostSitemapEntries(), listCategoryInfos()]);
+  const [posts, categories, pages] = await Promise.all([
+    listPostSitemapEntries(),
+    listCategoryInfos(),
+    listPageLinks(),
+  ]);
 
   // Danh sách đã sắp mới nhất trước → bài đầu có ngày là bài mới nhất.
   const lastmodOf = (p: (typeof posts)[number]) => p.updatedAt ?? p.publishedAt;
@@ -24,6 +28,7 @@ export const GET: APIRoute = async ({ site }) => {
     ...categories
       .filter((c) => isCategoryIndexable(c.count))
       .map((c) => ({ path: `/category/${c.slug}`, lastmod: undefined })),
+    ...pages.map((p) => ({ path: `/${p.slug}`, lastmod: undefined })),
   ].map(({ path, lastmod }: { path: string; lastmod?: string | null }) => ({
     loc: base + path,
     lastmod,

@@ -18,6 +18,8 @@ import type {
   CategoryInfo,
   CategoryRef,
   MediaRef,
+  PageDetail,
+  PageLink,
   PostDetail,
   PostListResult,
   PostSummary,
@@ -314,6 +316,80 @@ export async function getPostBySlug(slug: string): Promise<PostDetail | null> {
       `/items/posts?filter[slug][_eq]=${encodeURIComponent(slug)}&fields=${DETAIL_FIELDS}&limit=1`,
     );
     return data.length ? await toDetail(data[0]) : null;
+  } catch (e) {
+    if (e instanceof DirectusError && e.code === 'not_found') return null;
+    throw e;
+  }
+}
+
+// ---- Trang tĩnh (collection pages: Giới thiệu, Liên hệ, Chính sách riêng tư…) ----
+interface RawPage {
+  title: string;
+  slug: string;
+  body?: string | null;
+  description?: string | null;
+  date_updated?: string | null;
+}
+
+/** Đường dẫn đã có của site — trang CMS trùng slug này sẽ không bao giờ hiện (route tĩnh thắng), nên bỏ khỏi chân trang/sitemap. */
+export const RESERVED_PAGE_SLUGS = new Set([
+  '404',
+  'archive',
+  'author',
+  'categories',
+  'category',
+  'page',
+  'posts',
+  'rss.xml',
+  'robots.txt',
+  'search',
+  'search-index.json',
+  'sitemap.xml',
+  'tag',
+]);
+
+let pageLinksCache: Promise<PageLink[]> | undefined;
+/** Trang đã xuất bản (Public tự lọc status), theo thứ tự `sort` rồi tiêu đề; trang chưa có `sort` xếp cuối. Lỗi quyền/chưa có collection → rỗng. */
+export function listPageLinks(): Promise<PageLink[]> {
+  if (import.meta.env.PROD && pageLinksCache) return pageLinksCache;
+  const p = (async () => {
+    try {
+      const { data } = await directusGet<(RawPage & { sort?: number | null })[]>(
+        '/items/pages?fields=title,slug,sort&limit=-1',
+      );
+      return data
+        .filter((x) => x.slug && !RESERVED_PAGE_SLUGS.has(x.slug))
+        .sort(
+          (a, b) =>
+            (a.sort ?? Number.MAX_SAFE_INTEGER) - (b.sort ?? Number.MAX_SAFE_INTEGER) ||
+            a.title.localeCompare(b.title, 'vi'),
+        )
+        .map((x) => ({ title: x.title, slug: x.slug }));
+    } catch (e) {
+      if (e instanceof DirectusError && e.code === 'not_found') return [];
+      throw e;
+    }
+  })();
+  if (import.meta.env.PROD) pageLinksCache = p;
+  return p;
+}
+
+/** Trang tĩnh theo slug; `null` nếu không có/chưa xuất bản. */
+export async function getPageBySlug(slug: string): Promise<PageDetail | null> {
+  if (RESERVED_PAGE_SLUGS.has(slug)) return null;
+  try {
+    const { data } = await directusGet<RawPage[]>(
+      `/items/pages?filter[slug][_eq]=${encodeURIComponent(slug)}&fields=title,slug,body,description,date_updated&limit=1`,
+    );
+    const p = data[0];
+    if (!p) return null;
+    return {
+      title: p.title,
+      slug: p.slug,
+      body: p.body ? await renderBody(p.body) : null,
+      description: p.description?.trim() || null,
+      updatedAt: p.date_updated ?? null,
+    };
   } catch (e) {
     if (e instanceof DirectusError && e.code === 'not_found') return null;
     throw e;

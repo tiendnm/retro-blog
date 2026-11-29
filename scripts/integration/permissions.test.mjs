@@ -13,6 +13,7 @@ const ALLOW = {
   tags: ['id', 'name', 'slug'],
   posts_tags: ['id', 'posts_id', 'tags_id'],
   directus_files: ['id', 'alt', 'width', 'height'],
+  pages: ['id', 'title', 'slug', 'body', 'description', 'sort', 'date_updated'],
   site_settings: ['site_name', 'description', 'footer_text', 'default_og_image'],
 };
 

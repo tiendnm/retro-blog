@@ -47,6 +47,11 @@
 ### `site_settings` ← SiteSettings ([03c §2.6](./03c-content-model.md)) — **singleton** ([ADR-0012](./adr/0012-site-settings-singleton.md))
 | site_name (string, req, default "Retro Blog") · description (text) · footer_text (string, `{year}`) · default_og_image (M2O → `directus_files`, SET NULL) — khoá chính `id` integer (singleton) |
 
+### `pages` ← Page ([03c §2.7](./03c-content-model.md))
+| title (string, req) · slug (string, req, unique) · body (text, rich-text HTML, cùng toolbar với `posts.body`) · description (text) · status (draft/published, default draft) · sort (integer) · date_updated (timestamp, tự cập nhật) — khoá chính `id` uuid |
+
+Quyền: **Public** đọc `id,title,slug,body,description,sort,date_updated` và chỉ khi `status=published` (không có field `status`); **Editor** CRUD đầy đủ; **Preview** đọc (kể cả nháp). Thêm trang mới/đổi trạng thái → Flow rebuild-on-publish dựng lại site. Nội dung mẫu (Giới thiệu, Liên hệ, Chính sách riêng tư): `pnpm seed:pages` (chỉ tạo trang chưa có, không ghi đè bản Editor đã sửa).
+
 ### Media ← Media ([03c §2.5](./03c-content-model.md))
 - **Dùng Directus Files (`directus_files`, built-in)** — *không tạo Media collection riêng*.
 - Thêm field tuỳ biến: **`alt`** (string — a11y; **`required` ở form editor** từ S6.5, R6) · **`caption`** (string).
@@ -116,7 +121,7 @@ Site công khai là tĩnh và chỉ chứa bài đã xuất bản, nên bản nh
 
 ## 6. Flows / Webhooks / Automation
 
-- **Rebuild-on-publish:** Flow `action` trên `posts/categories/authors/site_settings/tags` → webhook tới `web` ([`apply-rebuild-flow.mjs`](../services/directus/apply-rebuild-flow.mjs), [ADR-0008](./adr/0008-rebuild-on-publish.md)).
+- **Rebuild-on-publish:** Flow `action` trên `posts/categories/authors/site_settings/tags/pages` → webhook tới `web` ([`apply-rebuild-flow.mjs`](../services/directus/apply-rebuild-flow.mjs), [ADR-0008](./adr/0008-rebuild-on-publish.md)).
 - **Tự sinh slug (2026-11-01):** [`apply-slug-flow.mjs`](../services/directus/apply-slug-flow.mjs) tạo, cho mỗi `posts`/`authors`/`categories`/`tags`, một Flow `filter` (chạy trước khi ghi) trên `items.create` và một Flow guard trên `items.update`. Tạo mới mà `slug` trống → sinh từ `title` (posts) hoặc `name` (còn lại): chữ thường, bỏ dấu tiếng Việt (`đ→d`), ký tự lạ thành `-`, tối đa 80 ký tự; trùng thì thêm `-2`, `-3`… (kiểm tra bằng Read Data quyền đầy đủ nên Editor cũng thấy bản ghi của người khác). Có gõ tay → chỉ chuẩn hoá, **không** thêm hậu tố (trùng → Directus báo unique). Slug **không đổi** khi sửa tiêu đề (URL ổn định, BR-2); cố xoá trắng slug khi sửa bị từ chối. Tên trùng ở `tags` tạo thẻ mới `…-2` (không gộp). Cần Directus ≥ 11.17 (ở 11.3.5 filter không sửa được payload). Chạy trong `setup_cms` của `update.sh`. **Đổi slug sau khi xuất bản (2026-11-02):** sửa `slug` rồi ghi slug cũ vào field `previous_slugs` (tags) của bài; lần build kế tiếp `/posts/<slug-cũ>` chuyển hướng sang URL mới (field nằm trong allowlist Public của `posts`).
 
 ## 7. Cấu hình & Môi trường (không chứa secret)

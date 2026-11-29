@@ -1,11 +1,16 @@
 ---
 // Footer site — ĐƠN GIẢN, nhẹ: chỉ thông tin cơ bản. Không section lớn
 // (Sprint 3 Phase 1). Năm lấy lúc build (SSG).
-import { getSiteSettings } from '../lib/directus';
+import { getSiteSettings, listPageLinks } from '../lib/directus';
 
 const { footerText } = await getSiteSettings();
+const pages = await listPageLinks();
 ---
 
 <footer class="site-footer">
-  <p>{footerText} · <a href="/rss.xml">RSS</a></p>
+  <p>
+    {footerText}
+    {pages.map((p) => <>{" · "}<a href={`/${p.slug}`}>{p.title}</a></>)}
+    {" · "}<a href="/rss.xml">RSS</a>
+  </p>
 </footer>

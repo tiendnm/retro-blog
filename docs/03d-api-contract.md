@@ -81,6 +81,20 @@ Nguồn: [03c §2.6](./03c-content-model.md). **Luôn trả đủ giá trị** (
 }
 ```
 
+### 3.4. Page (trang tĩnh)
+
+Nguồn: [03c §2.7](./03c-content-model.md). Additive. `PageLink` (chân trang) và `PageDetail` (`/<slug>`); Public chỉ thấy `status=published`.
+
+```jsonc
+// PageLink = { title, slug }; PageDetail = PageLink + các field dưới
+{
+  "title": "…", "slug": "…",
+  "body": "<html đã làm sạch>",   // null nếu trống
+  "description": "…",             // null → mô tả mặc định của site
+  "updatedAt": "…"
+}
+```
+
 ## 4. Ngữ nghĩa phân trang / lọc / sắp xếp (logic)
 
 - **Phân trang (offset-based):** tham số `page` (bắt đầu 1) + `pageSize`; **mặc định 10**, **tối đa 50**. Metadata trả về: `total`, `page`, `pageSize`, `hasMore`.

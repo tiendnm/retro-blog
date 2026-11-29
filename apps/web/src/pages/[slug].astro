@@ -1,0 +1,24 @@
+---
+// Trang TĨNH do Editor quản lý trong CMS (collection `pages`: Giới thiệu, Liên hệ, Chính sách riêng tư…) tại /<slug>.
+// Route động nằm sau mọi route tĩnh có sẵn (posts, search, rss.xml…) nên không đè được chúng; slug trùng đường dẫn có sẵn
+// bị loại ở listPageLinks (RESERVED_PAGE_SLUGS). SSG: chỉ trang published tại thời điểm build (Public tự lọc status).
+import Base from '../layouts/Base.astro';
+import { getPageBySlug, getSiteSettings, listPageLinks } from '../lib/directus';
+
+export async function getStaticPaths() {
+  return (await listPageLinks()).map(({ slug }) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const { siteName } = await getSiteSettings();
+const page = await getPageBySlug(slug!);
+// getStaticPaths chỉ sinh slug hợp lệ ⇒ nhánh này chỉ là chốt an toàn khi build.
+if (!page) throw new Error(`Không tìm thấy trang đã xuất bản: ${slug}`);
+---
+
+<Base title={`${page.title} — ${siteName}`} description={page.description ?? undefined}>
+  <article class="post">
+    <header class="post__header"><h1>{page.title}</h1></header>
+    {page.body && <div class="prose" set:html={page.body} />}
+  </article>
+</Base>

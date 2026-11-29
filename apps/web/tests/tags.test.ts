@@ -83,3 +83,64 @@ describe('thin client: thẻ', () => {
     expect(String(f.mock.calls[0][0])).toContain('/items/tags?fields=slug');
   });
 });
+
+describe('trang tĩnh (pages)', () => {
+  it('listPageLinks: sắp theo sort rồi tiêu đề, bỏ slug trùng route có sẵn', async () => {
+    const f = mockFetch({
+      data: [
+        { title: 'Zeta', slug: 'zeta', sort: null },
+        { title: 'Liên hệ', slug: 'lien-he', sort: 2 },
+        { title: 'Giới thiệu', slug: 'gioi-thieu', sort: 1 },
+        { title: 'Tìm', slug: 'search', sort: 0 },
+        { title: 'Alpha', slug: 'alpha', sort: null },
+      ],
+    });
+    const c = await loadClient();
+    expect(await c.listPageLinks()).toEqual([
+      { title: 'Giới thiệu', slug: 'gioi-thieu' },
+      { title: 'Liên hệ', slug: 'lien-he' },
+      { title: 'Alpha', slug: 'alpha' },
+      { title: 'Zeta', slug: 'zeta' },
+    ]);
+    expect(String(f.mock.calls[0][0])).toContain('/items/pages?fields=title,slug,sort');
+  });
+
+  it('listPageLinks: chưa có quyền/collection (403) → rỗng, không làm hỏng build', async () => {
+    mockFetch({}, 403);
+    const c = await loadClient();
+    expect(await c.listPageLinks()).toEqual([]);
+  });
+
+  it('getPageBySlug: map DTO, làm sạch body; slug dành riêng → null không gọi API', async () => {
+    const f = mockFetch({
+      data: [
+        {
+          title: 'Giới thiệu',
+          slug: 'gioi-thieu',
+          body: '<p>Chào</p><script>alert(1)</script>',
+          description: '  Mô tả  ',
+          date_updated: '2026-11-29T00:00:00Z',
+        },
+      ],
+    });
+    const c = await loadClient();
+    const page = await c.getPageBySlug('gioi-thieu');
+    expect(page).toMatchObject({
+      title: 'Giới thiệu',
+      description: 'Mô tả',
+      updatedAt: '2026-11-29T00:00:00Z',
+    });
+    expect(page?.body).toContain('<p>Chào</p>');
+    expect(page?.body).not.toContain('script');
+
+    f.mockClear();
+    expect(await c.getPageBySlug('search')).toBeNull();
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('getPageBySlug: không có bản ghi → null', async () => {
+    mockFetch({ data: [] });
+    const c = await loadClient();
+    expect(await c.getPageBySlug('khong-co')).toBeNull();
+  });
+});

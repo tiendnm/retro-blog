@@ -98,3 +98,16 @@ export interface PostListResult {
   items: PostSummary[];
   pageInfo: PageInfo;
 }
+
+/** PageLink — trang tĩnh trong CMS (Giới thiệu, Liên hệ…), dùng để dựng liên kết chân trang. */
+export interface PageLink {
+  title: string;
+  slug: string;
+}
+
+/** Page — trang tĩnh đầy đủ (`/<slug>`): nội dung HTML đã làm sạch + mô tả SEO. */
+export interface PageDetail extends PageLink {
+  body: string | null;
+  description: string | null;
+  updatedAt: string | null;
+}
