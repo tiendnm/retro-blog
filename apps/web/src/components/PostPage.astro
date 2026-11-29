@@ -12,6 +12,7 @@ import { buildPostJsonLd, buildBreadcrumbJsonLd, serializeJsonLd } from '../lib/
 import { getSiteSettings, listPublishedPosts } from '../lib/directus';
 import { pickRelatedPosts } from '../lib/related';
 import { firstBodyImage, toOgImage } from '../lib/og-image';
+import { buildToc, MIN_TOC_ITEMS } from '../lib/toc';
 import type { PostDetail } from '../lib/types';
 
 interface Props {
@@ -24,7 +25,8 @@ const { siteName, defaultOgImage } = await getSiteSettings();
 
 // body là HTML do CMS lưu (input-rich-text-html, ADR-0011). Nội dung do Editor tin cậy
 // nhập; đã sanitize (allowlist) trong toDetail → sanitizeBody (ADR-0013, 12-security §8).
-const bodyHtml = post.body ?? '';
+// Mục lục: gắn id cho heading h2/h3 và hiện khi bài đủ dài (>= MIN_TOC_ITEMS mục).
+const { html: bodyHtml, items: tocItems } = buildToc(post.body ?? '');
 
 // "Bài liên quan": link nội bộ giữa các bài (cùng chuyên mục/thẻ trước, rồi bài mới nhất) để bot và độc giả đi tiếp.
 const related = pickRelatedPosts(post, (await listPublishedPosts({ page: 1, pageSize: 20 })).items);
@@ -105,6 +107,22 @@ const breadcrumbScript = site
       </p>
       <TagList tags={post.tags} />
     </header>
+    {
+      tocItems.length >= MIN_TOC_ITEMS && (
+        <nav class="toc" aria-label="Mục lục">
+          <details open>
+            <summary>Mục lục</summary>
+            <ol>
+              {tocItems.map((i) => (
+                <li class={i.level === 3 ? 'toc__sub' : undefined}>
+                  <a href={`#${i.id}`}>{i.text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </nav>
+      )
+    }
     <div class="prose" set:html={bodyHtml}></div>
   </article>
   {

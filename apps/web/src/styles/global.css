@@ -794,6 +794,29 @@ main {
 .post__header .meta {
   margin: 0;
 }
+/* Mục lục bài viết (lib/toc.ts): hộp gọn trên đầu thân bài, mở sẵn; <details> nên thu gọn được không cần JS. */
+.toc {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  font-size: var(--text-sm);
+}
+.toc summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.toc ol {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.5em;
+}
+.toc li + li {
+  margin-top: var(--space-1);
+}
+.toc .toc__sub {
+  margin-left: 1.25em;
+  list-style-type: circle;
+}
 /* Ảnh bìa: vừa đúng bề rộng cột bài viết (cùng khung với tiêu đề và thân bài), cắt dẹt 2:1 bằng object-fit. */
 .post__cover {
   display: block;

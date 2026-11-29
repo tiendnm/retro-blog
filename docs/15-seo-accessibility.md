@@ -16,6 +16,7 @@
 | `<title>` + meta description | Theo từng trang (đã có từ S3) | `Base.astro` (props `title`/`description`) |
 | **Canonical** | **Self-referencing** — mỗi trang (kể cả pagination) trỏ về CHÍNH URL của nó (tuyệt đối) | `Base.astro` |
 | **OpenGraph** | `og:type` (`article` cho detail, `website` còn lại) · `title`/`description`/`url`/`site_name`/`locale=vi_VN` · `og:image` (+ `width`/`height`): ảnh bìa → ảnh đầu tiên trong thân bài → ảnh mặc định của site; ảnh asset Directus được cắt sẵn 1200×630 JPEG (~100 KB thay vì file gốc nhiều MB) | `Base.astro`, `lib/og-image.ts` |
+| **Mục lục bài** | `<nav class="toc">` (details mở sẵn) khi bài có ≥ 3 heading h2/h3; heading chưa có `id` được gắn id sinh từ tiêu đề (bỏ dấu), giữ nguyên id Editor đã đặt | `PostPage.astro`, `lib/toc.ts` |
 | **Twitter Card** | `summary` (không ảnh) / `summary_large_image` (có cover) + title/description/image | `Base.astro` |
 | **`sitemap.xml`** | Endpoint tự viết — **chỉ canonical content URL** (home + posts + category trang-1), **loại pagination** | `src/pages/sitemap.xml.ts` |
 | **`robots.txt`** | Endpoint — `Allow: /` + trỏ `Sitemap:` tuyệt đối | `src/pages/robots.txt.ts` |
