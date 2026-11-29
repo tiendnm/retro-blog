@@ -333,6 +333,34 @@ h3 {
 /* ---- Layout shell (Sprint 3 Phase 1) — content first, chrome second ----- */
 
 /* Skip-link: ẩn tới khi nhận tiêu điểm bàn phím */
+/* Nút "Lên đầu trang" (scripts/to-top.ts): cố định góc phải dưới, chỉ hiện khi có JS và đã cuộn sâu. */
+.to-top {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 50;
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px solid var(--color-accent);
+  background: var(--color-card);
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.to-top:hover,
+.to-top:focus-visible {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+.to-top[hidden] {
+  display: none;
+}
+@media print {
+  .to-top {
+    display: none;
+  }
+}
+
 .skip-link {
   position: absolute;
   left: -9999px;

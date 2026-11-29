@@ -110,5 +110,10 @@ const cfBeacon = noBeacon ? null : cfBeaconAttr(process.env.PUBLIC_CF_BEACON_TOK
       <slot />
     </main>
     <Footer />
+    <button type="button" class="to-top" data-to-top hidden aria-label="Lên đầu trang">▲ Lên đầu</button>
   </body>
 </html>
+
+<script>
+  import '../scripts/to-top';
+</script>
