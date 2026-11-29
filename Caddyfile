@@ -79,6 +79,10 @@
 	try_files {path}.html {path}/index.html {path}
 	file_server
 
+	# /_astro/* có hash trong tên (nội dung đổi ⇒ tên đổi) → cache 1 năm, immutable. Nếu không đặt, Cloudflare tự gán 4 giờ.
+	# Các file không hash (theme-init.js, trang HTML…) giữ nguyên, KHÔNG immutable.
+	header /_astro/* Cache-Control "public, max-age=31536000, immutable"
+
 	# Trang lỗi: giữ nguyên status, kèm header bảo mật. 404 phục vụ trang 404.html của site (Astro, giữ nhận diện
 	# retro); lỗi khác — hoặc thiếu 404.html — rơi về văn bản tối giản.
 	handle_errors {
