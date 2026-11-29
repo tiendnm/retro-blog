@@ -22,7 +22,8 @@ const href = `/posts/${post.slug}`;
         <CoverImage
           src={post.cover.url}
           alt=""
-          widths={[400, 640, 900]}
+          widths={[360, 480, 720, 900]}
+          quality={70}
           sizes="(min-width: 860px) 340px, (min-width: 560px) 50vw, 100vw"
         />
       </a>

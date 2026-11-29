@@ -12,13 +12,15 @@ interface Props {
   class?: string;
   widths?: number[];
   sizes?: string;
+  /** Chất lượng webp (Directus `quality`). Mặc định 80; ảnh phụ trong lưới có thể hạ để nhẹ hơn. */
+  quality?: number;
   /** Ảnh trên màn hình đầu (LCP): tải ngay, ưu tiên cao. */
   eager?: boolean;
 }
-const { src, alt = '', class: className, widths, sizes, eager = false } = Astro.props;
+const { src, alt = '', class: className, widths, sizes, quality = 80, eager = false } = Astro.props;
 
 const isAsset = !!src && /\/assets\/[0-9a-f-]{36}$/i.test(src);
-const variant = (w: number) => `${src}?width=${w}&quality=80&format=webp`;
+const variant = (w: number) => `${src}?width=${w}&quality=${quality}&format=webp`;
 const srcset = isAsset && widths?.length ? widths.map((w) => `${variant(w)} ${w}w`).join(', ') : undefined;
 const fallback = srcset && widths ? variant(widths[Math.floor(widths.length / 2)]) : src;
 ---
