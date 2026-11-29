@@ -19,7 +19,7 @@
 | **Mục lục bài** | `<nav class="toc">` (details mở sẵn) khi bài có ≥ 3 heading h2/h3; heading chưa có `id` được gắn id sinh từ tiêu đề (bỏ dấu), giữ nguyên id Editor đã đặt | `PostPage.astro`, `lib/toc.ts` |
 | **Thời gian đọc / ngày cập nhật** | Dòng meta ở đầu bài: "N phút đọc" (200 từ/phút, `readingMinutes`) và "cập nhật <ngày>" khi sửa sau ngày đăng ≥ 1 ngày (`wasUpdated`) | `PostPage.astro`, `lib/format.ts` |
 | **Sao chép liên kết** | Nút cuối bài, ẩn sẵn và chỉ hiện khi có JS; cảm ứng + Web Share API → bảng chia sẻ hệ điều hành, còn lại → clipboard. Không script bên thứ ba | `scripts/share.ts` |
-| **Lên đầu trang** | Nút cố định góc phải dưới, ẩn sẵn, chỉ hiện khi có JS và đã cuộn qua ~1,2 màn hình; tôn trọng `prefers-reduced-motion`, trả tiêu điểm về link tên site ở header | `Base.astro`, `scripts/to-top.ts`, `lib/to-top.ts` |
+| **Lên đầu trang** | Nút chỉ có mũi tên ▲ (ô vuông 44px, tên nút ở `aria-label`/`title`), cố định góc phải dưới, ẩn sẵn, chỉ hiện khi có JS và đã cuộn qua ~1,2 màn hình; tôn trọng `prefers-reduced-motion`, trả tiêu điểm về link tên site ở header | `Base.astro`, `scripts/to-top.ts`, `lib/to-top.ts` |
 | **Manifest + theme-color** | `/manifest.webmanifest` (endpoint, tên/mô tả từ site_settings; icon 192/512 PNG + SVG) · `<meta name="theme-color">` mặc định = màu nền Platinum, `theme.ts` đồng bộ lại theo `--color-bg` của theme đang chọn · cùng favicon.ico/svg/apple-touch-icon sẵn có | `pages/manifest.webmanifest.ts`, `Base.astro` |
 | **Twitter Card** | `summary` (không ảnh) / `summary_large_image` (có cover) + title/description/image | `Base.astro` |
 | **`sitemap.xml`** | Endpoint tự viết — **chỉ canonical content URL** (home + posts + category trang-1), **loại pagination** | `src/pages/sitemap.xml.ts` |

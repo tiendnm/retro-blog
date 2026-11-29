@@ -339,12 +339,18 @@ h3 {
   right: var(--space-4);
   bottom: var(--space-4);
   z-index: 50;
-  padding: var(--space-2) var(--space-3);
+  /* Ô vuông 44px: đủ lớn để chạm bằng ngón tay; chỉ có mũi tên, tên nút nằm ở aria-label/title. */
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 1.5px solid var(--color-accent);
   background: var(--color-card);
   color: var(--color-accent);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--text-lg, 1.125rem);
+  line-height: 1;
   cursor: pointer;
 }
 .to-top:hover,
@@ -353,7 +359,7 @@ h3 {
   color: var(--color-bg);
 }
 .to-top[hidden] {
-  display: none;
+  display: none; /* thắng display:grid ở trên */
 }
 @media print {
   .to-top {
