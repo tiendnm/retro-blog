@@ -7,7 +7,7 @@ import CoverImage from './CoverImage.astro';
 import PostCard from './PostCard.astro';
 import TagList from './TagList.astro';
 import AuthorName from './AuthorName.astro';
-import { formatDate } from '../lib/format';
+import { formatDate, readingMinutes, wasUpdated } from '../lib/format';
 import { buildPostJsonLd, buildBreadcrumbJsonLd, serializeJsonLd } from '../lib/json-ld';
 import { getSiteSettings, listPublishedPosts } from '../lib/directus';
 import { pickRelatedPosts } from '../lib/related';
@@ -25,6 +25,7 @@ const { siteName, defaultOgImage } = await getSiteSettings();
 
 // body là HTML do CMS lưu (input-rich-text-html, ADR-0011). Nội dung do Editor tin cậy
 // nhập; đã sanitize (allowlist) trong toDetail → sanitizeBody (ADR-0013, 12-security §8).
+const minutes = readingMinutes(post.body);
 // Mục lục: gắn id cho heading h2/h3 và hiện khi bài đủ dài (>= MIN_TOC_ITEMS mục).
 const { html: bodyHtml, items: tocItems } = buildToc(post.body ?? '');
 
@@ -104,6 +105,15 @@ const breadcrumbScript = site
           )
         }
         {post.publishedAt && ` · ${formatDate(post.publishedAt)}`}
+        {minutes > 0 && ` · ${minutes} phút đọc`}
+        {
+          wasUpdated(post.publishedAt, post.updatedAt) && (
+            <>
+              {' · '}
+              <time datetime={post.updatedAt ?? undefined}>cập nhật {formatDate(post.updatedAt ?? null)}</time>
+            </>
+          )
+        }
       </p>
       <TagList tags={post.tags} />
     </header>
@@ -124,6 +134,16 @@ const breadcrumbScript = site
       )
     }
     <div class="prose" set:html={bodyHtml}></div>
+    {
+      !preview && (
+        <p class="share">
+          <button type="button" class="share__btn" data-share hidden>
+            Sao chép liên kết
+          </button>
+          <span class="share__status" data-share-status role="status" aria-live="polite" />
+        </p>
+      )
+    }
   </article>
   {
     related.length > 0 && (
@@ -137,4 +157,5 @@ const breadcrumbScript = site
 
 <script>
   import '../scripts/lightbox';
+  import '../scripts/share';
 </script>

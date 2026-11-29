@@ -17,6 +17,8 @@
 | **Canonical** | **Self-referencing** — mỗi trang (kể cả pagination) trỏ về CHÍNH URL của nó (tuyệt đối) | `Base.astro` |
 | **OpenGraph** | `og:type` (`article` cho detail, `website` còn lại) · `title`/`description`/`url`/`site_name`/`locale=vi_VN` · `og:image` (+ `width`/`height`): ảnh bìa → ảnh đầu tiên trong thân bài → ảnh mặc định của site; ảnh asset Directus được cắt sẵn 1200×630 JPEG (~100 KB thay vì file gốc nhiều MB) | `Base.astro`, `lib/og-image.ts` |
 | **Mục lục bài** | `<nav class="toc">` (details mở sẵn) khi bài có ≥ 3 heading h2/h3; heading chưa có `id` được gắn id sinh từ tiêu đề (bỏ dấu), giữ nguyên id Editor đã đặt | `PostPage.astro`, `lib/toc.ts` |
+| **Thời gian đọc / ngày cập nhật** | Dòng meta ở đầu bài: "N phút đọc" (200 từ/phút, `readingMinutes`) và "cập nhật <ngày>" khi sửa sau ngày đăng ≥ 1 ngày (`wasUpdated`) | `PostPage.astro`, `lib/format.ts` |
+| **Sao chép liên kết** | Nút cuối bài, ẩn sẵn và chỉ hiện khi có JS; cảm ứng + Web Share API → bảng chia sẻ hệ điều hành, còn lại → clipboard. Không script bên thứ ba | `scripts/share.ts` |
 | **Twitter Card** | `summary` (không ảnh) / `summary_large_image` (có cover) + title/description/image | `Base.astro` |
 | **`sitemap.xml`** | Endpoint tự viết — **chỉ canonical content URL** (home + posts + category trang-1), **loại pagination** | `src/pages/sitemap.xml.ts` |
 | **`robots.txt`** | Endpoint — `Allow: /` + trỏ `Sitemap:` tuyệt đối | `src/pages/robots.txt.ts` |

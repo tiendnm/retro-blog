@@ -817,6 +817,33 @@ main {
   margin-left: 1.25em;
   list-style-type: circle;
 }
+/* Nút sao chép liên kết cuối bài (scripts/share.ts) — ẩn sẵn, chỉ hiện khi có JS. */
+.share {
+  margin: var(--space-6) 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+.share__btn {
+  padding: var(--space-1) var(--space-3);
+  border: 1.5px solid var(--color-accent);
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+.share__btn:hover,
+.share__btn:focus-visible {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+.share__btn[hidden] {
+  display: none;
+}
+.share__status {
+  color: var(--color-muted);
+}
 /* Ảnh bìa: vừa đúng bề rộng cột bài viết (cùng khung với tiêu đề và thân bài), cắt dẹt 2:1 bằng object-fit. */
 .post__cover {
   display: block;
