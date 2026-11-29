@@ -21,6 +21,10 @@ import Footer from '../components/Footer.astro';
 import { getSiteSettings } from '../lib/directus';
 import { CF_BEACON_SRC, cfBeaconAttr } from '../lib/analytics';
 import { toOgImage } from '../lib/og-image';
+// URL (có hash) của 2 font dùng ngay ở phần đầu trang → preload để trình duyệt không phải đợi CSS parse xong mới biết cần font.
+// Cùng file với @font-face của @fontsource nên trùng hash, không tải đôi.
+import fontLatin400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+import fontLatin700 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -77,6 +81,8 @@ const cfBeacon = noBeacon ? null : cfBeaconAttr(process.env.PUBLIC_CF_BEACON_TOK
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#c0c0c0" />
+    <link rel="preload" as="font" type="font/woff2" href={fontLatin400} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={fontLatin700} crossorigin />
     {/* Autodiscovery: trình đọc RSS tự tìm feed từ bất kỳ trang nào */}
     <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} — RSS`} href="/rss.xml" />
 
