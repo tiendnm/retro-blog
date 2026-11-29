@@ -84,6 +84,7 @@ check() {
   expect_absent Server
   if [ "$kind" = site ]; then
     expect_eq X-Frame-Options DENY
+    expect_eq Cross-Origin-Opener-Policy same-origin
     # CSP: từng chỉ thị quan trọng (không so cả chuỗi để thêm nguồn hợp lệ không làm đỏ vô cớ).
     for d in "default-src 'self'" "script-src 'self'" "style-src 'self'" "object-src 'none'" \
       "base-uri 'self'" "form-action 'self'" "frame-ancestors 'none'"; do
