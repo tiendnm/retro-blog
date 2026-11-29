@@ -338,6 +338,7 @@ export const RESERVED_PAGE_SLUGS = new Set([
   'author',
   'categories',
   'category',
+  'manifest.webmanifest',
   'page',
   'posts',
   'rss.xml',
