@@ -11,6 +11,7 @@ import { formatDate } from '../lib/format';
 import { buildPostJsonLd, buildBreadcrumbJsonLd, serializeJsonLd } from '../lib/json-ld';
 import { getSiteSettings, listPublishedPosts } from '../lib/directus';
 import { pickRelatedPosts } from '../lib/related';
+import { firstBodyImage, toOgImage } from '../lib/og-image';
 import type { PostDetail } from '../lib/types';
 
 interface Props {
@@ -31,9 +32,13 @@ const related = pickRelatedPosts(post, (await listPublishedPosts({ page: 1, page
 // URL/ảnh tuyệt đối cho structured data + article meta (Sprint 6.5).
 const site = Astro.site;
 const pageUrl = site ? new URL(`/posts/${post.slug}`, site).href : `/posts/${post.slug}`;
-const imageAbs = post.cover?.url
-  ? (site ? new URL(post.cover.url, site).href : post.cover.url)
-  : (site ? new URL(defaultOgImage?.url ?? '/og-default.png', site).href : (defaultOgImage?.url ?? '/og-default.png'));
+// Ảnh chia sẻ: ảnh bìa → ảnh đầu tiên trong thân bài → ảnh mặc định của site (Base tự áp khi `shareImage` rỗng).
+const shareImage = post.cover?.url ?? firstBodyImage(bodyHtml) ?? undefined;
+const fallbackImage = defaultOgImage?.url ?? '/og-default.png';
+const imageAbs = (() => {
+  const u = toOgImage(shareImage ?? fallbackImage).url;
+  return site ? new URL(u, site).href : u;
+})();
 
 // JSON-LD BlogPosting (logic ở lib/json-ld.ts, có unit test).
 const jsonLdScript = serializeJsonLd(
@@ -60,7 +65,7 @@ const breadcrumbScript = site
   title={`${post.title} — ${siteName}`}
   description={post.excerpt ?? undefined}
   type="article"
-  image={post.cover?.url}
+  image={shareImage}
 >
   <Fragment slot="head">
     {post.publishedAt && <meta property="article:published_time" content={post.publishedAt} />}
