@@ -25,6 +25,15 @@ export function isThemeId(v: unknown): v is ThemeId {
 export function applyTheme(id: ThemeId, root: HTMLElement = document.documentElement): void {
   if (id === DEFAULT_THEME) root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', id);
+  syncThemeColor(root);
+}
+
+/** Đồng bộ <meta name="theme-color"> (màu thanh địa chỉ trên điện thoại) với --color-bg của theme đang áp — không lặp lại bảng màu. */
+function syncThemeColor(root: HTMLElement): void {
+  const doc = root.ownerDocument;
+  const meta = doc?.querySelector('meta[name="theme-color"]');
+  const color = doc?.defaultView?.getComputedStyle(root).getPropertyValue('--color-bg').trim();
+  if (meta && color) meta.setAttribute('content', color);
 }
 
 function readStored(): ThemeId {

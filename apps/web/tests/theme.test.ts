@@ -13,6 +13,25 @@ describe('theme', () => {
     expect(THEMES.slice(0, 4).map((t) => t.id)).toEqual(['platinum', 'mono', 'green', 'dos']);
   });
 
+  it('applyTheme đồng bộ meta theme-color với --color-bg của theme', () => {
+    const meta = {
+      content: '#c0c0c0',
+      setAttribute: (_k: string, v: string) => {
+        meta.content = v;
+      },
+    };
+    const root = {
+      setAttribute: () => {},
+      removeAttribute: () => {},
+      ownerDocument: {
+        querySelector: (sel: string) => (sel === 'meta[name="theme-color"]' ? meta : null),
+        defaultView: { getComputedStyle: () => ({ getPropertyValue: () => ' #0b2545 ' }) },
+      },
+    } as unknown as HTMLElement;
+    applyTheme('blueprint', root);
+    expect(meta.content).toBe('#0b2545');
+  });
+
   it('isThemeId chỉ nhận id đã khai báo', () => {
     expect(isThemeId('amber')).toBe(true);
     expect(isThemeId('paper')).toBe(true);
