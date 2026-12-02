@@ -53,7 +53,8 @@ function attrValues(html) {
       }
     } else if (val) urls.push(val);
   }
-  const meta = /<meta\b[^>]*(?:og:image|twitter:image)[^>]*>/gi;
+  // Chỉ thẻ chứa URL ảnh; bỏ og:image:width/height/alt/type (content không phải URL).
+  const meta = /<meta\b(?=[^>]*\b(?:property|name)\s*=\s*["'](?:og:image|og:image:secure_url|twitter:image)["'])[^>]*>/gi;
   for (const m of html.matchAll(meta)) {
     const c = m[0].match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
     if (c) urls.push(c[1] ?? c[2]);

@@ -61,6 +61,12 @@ describe('check-site', () => {
     assert.deepEqual([...res.externals.keys()], ['https://ext.example.org/x']);
   });
 
+  it('og:image:width/height/alt không bị coi là link nội bộ', () => {
+    const head = `<meta property="og:image" content="${SITE}/og-default.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="mô tả">`;
+    const index = page({ canonical: `${SITE}/`, body: '<a href="/posts/a">A</a><a href="/archive">x</a>', head });
+    assert.deepEqual(run({ 'index.html': index }).errors, []);
+  });
+
   const redirectPage = (to) =>
     `<!doctype html><title>Redirecting to: ${to}</title><meta http-equiv="refresh" content="0;url=${to}"><link rel="canonical" href="${SITE}${to}"><body><a href="${to}">chuyển</a></body>`;
 
