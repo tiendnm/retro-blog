@@ -16,18 +16,18 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.14",
+    "@astrojs/node": "^11.1.15",
     "@fontsource/ibm-plex-mono": "^5.3.0",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@biomejs/biome": "^2.6.9",
+    "@biomejs/biome": "^2.6.10",
     "@emnapi/runtime": "1.11.3",
     "@types/node": "^26.6.11",
     "@types/sanitize-html": "^2.16.2",
-    "marked": "^18.3.0",
+    "marked": "^18.4.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
