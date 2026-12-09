@@ -78,6 +78,7 @@ const breadcrumbScript = site
     <script type="application/ld+json" is:inline set:html={jsonLdScript} />
     {breadcrumbScript && <script type="application/ld+json" is:inline set:html={breadcrumbScript} />}
   </Fragment>
+  <div class="reading-progress" data-reading-progress hidden aria-hidden="true"></div>
   {
     post.cover && (
       <CoverImage
@@ -167,4 +168,5 @@ const breadcrumbScript = site
 <script>
   import '../scripts/lightbox';
   import '../scripts/share';
+  import '../scripts/reading-progress';
 </script>

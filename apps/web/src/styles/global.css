@@ -367,6 +367,29 @@ h3 {
   }
 }
 
+/* Thanh tiến độ đọc (scripts/reading-progress.ts): vạch mảnh dính mép trên, đầy dần theo phần bài đã đọc.
+   Màu theo --color-accent nên tự khớp mọi theme sáng/tối; không transition (bám cuộn), không cần xử lý reduced-motion riêng. */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90; /* trên nội dung và nút lên đầu trang, dưới skip-link */
+  height: 4px;
+  background: var(--color-accent);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left center;
+  pointer-events: none;
+}
+.reading-progress[hidden] {
+  display: none;
+}
+@media print {
+  .reading-progress {
+    display: none;
+  }
+}
+
 .skip-link {
   position: absolute;
   left: -9999px;
