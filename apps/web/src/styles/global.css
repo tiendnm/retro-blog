@@ -848,7 +848,8 @@ main {
   margin-top: var(--space-1);
 }
 .toc .toc__sub {
-  margin-left: 1.25em;
+  margin: var(--space-1) 0 0;
+  padding-left: 1.25em;
   list-style-type: circle;
 }
 /* Nút sao chép liên kết cuối bài (scripts/share.ts) — ẩn sẵn, chỉ hiện khi có JS. */

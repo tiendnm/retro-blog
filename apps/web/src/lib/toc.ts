@@ -69,3 +69,19 @@ export function buildToc(html: string): { html: string; items: TocItem[] } {
   });
   return { html: out, items };
 }
+
+export interface TocNode extends TocItem {
+  children: TocItem[];
+}
+
+// Gom h3 vào h2 đứng trước để render danh sách lồng nhau, tránh số mục chính bị nhảy
+// (h3 không còn bị đếm trong <ol>). h3 đứng trước mọi h2 thì thành mục chính.
+export function nestToc(items: TocItem[]): TocNode[] {
+  const out: TocNode[] = [];
+  for (const item of items) {
+    const parent = out[out.length - 1];
+    if (item.level === 3 && parent) parent.children.push(item);
+    else out.push({ ...item, children: [] });
+  }
+  return out;
+}

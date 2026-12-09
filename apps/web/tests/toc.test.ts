@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildToc, slugifyHeading } from '../src/lib/toc';
+import { buildToc, nestToc, slugifyHeading } from '../src/lib/toc';
 
 describe('slugifyHeading', () => {
   it('bỏ dấu tiếng Việt, đ→d, gạch nối', () => {
@@ -39,5 +39,30 @@ describe('buildToc', () => {
 
   it('không có heading → html nguyên vẹn, items rỗng', () => {
     expect(buildToc('<p>chỉ chữ</p>')).toEqual({ html: '<p>chỉ chữ</p>', items: [] });
+  });
+});
+
+describe('nestToc', () => {
+  it('gom h3 vào h2 đứng trước; h3 trước mọi h2 thành mục chính', () => {
+    const items = [
+      { id: 'a', text: 'A', level: 3 as const },
+      { id: 'b', text: 'B', level: 2 as const },
+      { id: 'b1', text: 'B1', level: 3 as const },
+      { id: 'b2', text: 'B2', level: 3 as const },
+      { id: 'c', text: 'C', level: 2 as const },
+    ];
+    expect(nestToc(items)).toEqual([
+      { id: 'a', text: 'A', level: 3, children: [] },
+      {
+        id: 'b',
+        text: 'B',
+        level: 2,
+        children: [
+          { id: 'b1', text: 'B1', level: 3 },
+          { id: 'b2', text: 'B2', level: 3 },
+        ],
+      },
+      { id: 'c', text: 'C', level: 2, children: [] },
+    ]);
   });
 });

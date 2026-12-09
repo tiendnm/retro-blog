@@ -12,7 +12,7 @@ import { buildPostJsonLd, buildBreadcrumbJsonLd, serializeJsonLd } from '../lib/
 import { getSiteSettings, listPublishedPosts } from '../lib/directus';
 import { pickRelatedPosts } from '../lib/related';
 import { firstBodyImage, toOgImage } from '../lib/og-image';
-import { buildToc, MIN_TOC_ITEMS } from '../lib/toc';
+import { buildToc, MIN_TOC_ITEMS, nestToc } from '../lib/toc';
 import type { PostDetail } from '../lib/types';
 
 interface Props {
@@ -123,9 +123,18 @@ const breadcrumbScript = site
           <details open>
             <summary>Mục lục</summary>
             <ol>
-              {tocItems.map((i) => (
-                <li class={i.level === 3 ? 'toc__sub' : undefined}>
+              {nestToc(tocItems).map((i) => (
+                <li>
                   <a href={`#${i.id}`}>{i.text}</a>
+                  {i.children.length > 0 && (
+                    <ul class="toc__sub">
+                      {i.children.map((c) => (
+                        <li>
+                          <a href={`#${c.id}`}>{c.text}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ol>
