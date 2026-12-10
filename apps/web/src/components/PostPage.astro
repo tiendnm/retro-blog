@@ -80,7 +80,7 @@ const breadcrumbScript = site
   </Fragment>
   <div class="reading-progress" data-reading-progress hidden aria-hidden="true"></div>
   {preview && <p class="preview-banner" role="note">Bản xem trước — có thể là bài nháp, chưa xuất bản.</p>}
-  <article class="post">
+  <article class:list={['post', { 'post--toc': tocItems.length >= MIN_TOC_ITEMS }]}>
     <header class="post__header">
       {
         post.category && (
@@ -175,4 +175,5 @@ const breadcrumbScript = site
   import '../scripts/lightbox';
   import '../scripts/share';
   import '../scripts/reading-progress';
+  import '../scripts/toc-spy';
 </script>
