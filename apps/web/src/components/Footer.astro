@@ -1,16 +1,45 @@
 ---
-// Footer site — ĐƠN GIẢN, nhẹ: chỉ thông tin cơ bản. Không section lớn
-// (Sprint 3 Phase 1). Năm lấy lúc build (SSG).
-import { getSiteSettings, listPageLinks } from '../lib/directus';
+// Footer site: thanh đen tràn mép, 3 cột (giới thiệu · chuyên mục · liên kết) + dòng bản quyền. Năm lấy lúc build (SSG).
+import { getSiteSettings, listCategoryInfos, listPageLinks } from '../lib/directus';
 
-const { footerText } = await getSiteSettings();
+const { siteName, description, footerText } = await getSiteSettings();
 const pages = await listPageLinks();
+const categories = (await listCategoryInfos()).filter((c) => c.count > 0);
+const [mark] = siteName.split(/\s+-\s+/);
 ---
 
 <footer class="site-footer">
-  <p>
-    {footerText}
-    {pages.map((p) => <>{" · "}<a href={`/${p.slug}`}>{p.title}</a></>)}
-    {" · "}<a href="/rss.xml">RSS</a>
-  </p>
+  <div class="site-footer__inner">
+    <div class="site-footer__about">
+      <p class="site-footer__mark" aria-hidden="true">{mark.toUpperCase()}</p>
+      {description && <p>{description}</p>}
+    </div>
+    {
+      categories.length > 0 && (
+        <nav class="site-footer__col" aria-label="Chuyên mục (chân trang)">
+          <h2>Chuyên mục</h2>
+          <ul>
+            {categories.map((c) => (
+              <li>
+                <a href={`/category/${c.slug}`}>{c.name}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+    <nav class="site-footer__col" aria-label="Liên kết (chân trang)">
+      <h2>Liên kết</h2>
+      <ul>
+        {pages.map((p) => (
+          <li>
+            <a href={`/${p.slug}`}>{p.title}</a>
+          </li>
+        ))}
+        <li><a href="/archive">Lưu trữ</a></li>
+        <li><a href="/rss.xml">RSS</a></li>
+      </ul>
+    </nav>
+    <p class="site-footer__copy">{footerText}</p>
+  </div>
 </footer>

@@ -1,9 +1,9 @@
 // Luồng điều hướng chính + phân trang + 404 + điểm cuối kỹ thuật + điều hướng mobile.
 import { expect, test } from '@playwright/test';
 
-// Thẻ bài: trang chủ/chuyên mục dùng cả .paper-card (nổi bật) lẫn .post-card (danh sách).
-const CARD = '.post-card, .paper-card';
-const CARD_LINK = '.post-card h2 a, .paper-card h2 a';
+// Thẻ bài: trang chủ có .hero (nổi bật) + .post-row (Mới đăng) + .paper-card (lưới); kết quả tìm kiếm dùng .post-card.
+const CARD = '.post-card, .paper-card, .hero, .post-row';
+const CARD_LINK = '.post-card h2 a, .paper-card h2 a, .hero h2 a, .post-row h3 a';
 const pager = (page) => page.getByRole('navigation', { name: 'Phân trang' });
 
 test('trang chủ → bài → chuyên mục → thẻ → tác giả', async ({ page }) => {

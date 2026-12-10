@@ -1,16 +1,17 @@
 ---
-// PostListView — khung dùng chung cho trang list (homepage & category), mọi trang
-// phân trang. Chỉ nhận DTO + tham số trình bày; KHÔNG gọi Directus.
+// PostListView — khung dùng chung cho trang list (trang chủ, chuyên mục, phân trang). Chỉ nhận DTO + tham số trình bày;
+// KHÔNG gọi Directus.
 //
-// Bố cục (Sprint 8 — phương án D, nhịp lớn → vừa → nhỏ):
-//  - variant 'home' (trang 1): hero (bài 1) · lưới thẻ giấy (bài 2–4) · "Cũ hơn" = danh sách gọn (còn lại)
-//  - variant 'list' (trang 2+): danh sách gọn cho tất cả bài
-import PostCard from './PostCard.astro';
+// Bố cục:
+//  - variant 'home' (trang chủ, trang 1): hàng đầu = bài nổi bật (bài 1) + cột "Mới đăng" (bài 2–4, dòng có số)
+//    · dải ô chuyên mục (nếu truyền categoryInfos) · lưới thẻ "Bài trước đó" (còn lại)
+//  - variant 'list' (chuyên mục, trang 2+): tiêu đề + chip chuyên mục + lưới thẻ cho mọi bài
 import PostHero from './PostHero.astro';
+import PostRow from './PostRow.astro';
 import PaperCard from './PaperCard.astro';
 import CategoryNav from './CategoryNav.astro';
 import Pagination from './Pagination.astro';
-import type { CategoryRef, PostSummary } from '../lib/types';
+import type { CategoryInfo, CategoryRef, PostSummary } from '../lib/types';
 
 interface Props {
   heading: string;
@@ -22,6 +23,10 @@ interface Props {
   pagePrefix: string;
   variant?: 'home' | 'list';
   categories?: CategoryRef[];
+  /** Chỉ trang chủ: đoạn giới thiệu blog trong hộp "Về blog" dưới cột Mới đăng. */
+  about?: string;
+  /** Chỉ trang chủ: ô chuyên mục kèm số bài. */
+  categoryInfos?: CategoryInfo[];
   activeCategory?: string;
 }
 const {
@@ -34,39 +39,65 @@ const {
   pagePrefix,
   variant = 'list',
   categories = [],
+  categoryInfos = [],
+  about,
   activeCategory,
 } = Astro.props;
 
-const featured = variant === 'home' && items.length > 0;
-const hero = featured ? items[0] : null;
-const cards = featured ? items.slice(1, 4) : [];
-const rows = featured ? items.slice(4) : items;
+const home = variant === 'home' && items.length > 0;
+const hero = home ? items[0] : null;
+const latest = home ? items.slice(1, 4) : [];
+const grid = home ? items.slice(4) : items;
+const tiles = categoryInfos.filter((c) => c.count > 0);
 ---
 
-<h1>{heading}</h1>
+<h1 class:list={{ 'sr-only': home }}>{heading}</h1>
 <slot name="intro" />
-{categories.length > 0 && <CategoryNav categories={categories} activeSlug={activeCategory} />}
+{!home && categories.length > 0 && <CategoryNav categories={categories} activeSlug={activeCategory} />}
 {
   items.length === 0 ? (
     <p class="empty-state">{emptyText}</p>
   ) : (
     <>
-      {hero && <PostHero post={hero} />}
-      {
-        cards.length > 0 && (
-          <ul class="paper-grid">
-            {cards.map((post) => <PaperCard post={post} />)}
-          </ul>
-        )
-      }
-      {rows.length > 0 && featured && <h2 class="dir-heading">Cũ hơn</h2>}
-      {
-        rows.length > 0 && (
-          <ul class="post-list">
-            {rows.map((post) => <PostCard post={post} />)}
-          </ul>
-        )
-      }
+      {hero && (
+        <section class="lead-row" aria-label="Bài mới nhất">
+          <PostHero post={hero} />
+          {latest.length > 0 && (
+            <aside class="latest" aria-labelledby="latest-heading">
+              <h2 class="section-label" id="latest-heading">Mới đăng</h2>
+              <ol class="latest__list">
+                {latest.map((post, i) => <PostRow post={post} index={i + 2} />)}
+              </ol>
+              {about && (
+                <div class="about-box">
+                  <p class="about-box__title">Về blog</p>
+                  <p>{about}</p>
+                  <p class="about-box__links">
+                    <a href="/archive">Lưu trữ</a>
+                    <a href="/rss.xml">RSS</a>
+                  </p>
+                </div>
+              )}
+            </aside>
+          )}
+        </section>
+      )}
+      {home && tiles.length > 0 && (
+        <nav class="cat-tiles" aria-label="Chuyên mục">
+          {tiles.map((c) => (
+            <a class="cat-tile" href={`/category/${c.slug}`}>
+              <span class="cat-tile__name">{c.name}</span>
+              <span class="cat-tile__count">{c.count} bài</span>
+            </a>
+          ))}
+        </nav>
+      )}
+      {grid.length > 0 && home && <h2 class="section-label">Bài trước đó</h2>}
+      {grid.length > 0 && (
+        <ul class="paper-grid">
+          {grid.map((post) => <PaperCard post={post} />)}
+        </ul>
+      )}
     </>
   )
 }

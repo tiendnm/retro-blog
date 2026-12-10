@@ -3,14 +3,14 @@
 // Chỉ dùng thin client → DTO; KHÔNG gọi Directus trực tiếp.
 import Base from '../layouts/Base.astro';
 import PostListView from '../components/PostListView.astro';
-import { getSiteSettings, listCategories, listPublishedPosts } from '../lib/directus';
+import { getSiteSettings, listCategoryInfos, listPublishedPosts } from '../lib/directus';
 import { buildWebSiteJsonLd, serializeJsonLd } from '../lib/json-ld';
 
 const { siteName, description } = await getSiteSettings();
 const webSiteScript = Astro.site
   ? serializeJsonLd(buildWebSiteJsonLd(siteName, new URL('/', Astro.site).href, description))
   : null;
-const categories = await listCategories();
+const categoryInfos = await listCategoryInfos();
 const { items, pageInfo } = await listPublishedPosts({ page: 1 });
 const totalPages = Math.max(1, Math.ceil(pageInfo.total / pageInfo.pageSize));
 ---
@@ -26,6 +26,7 @@ const totalPages = Math.max(1, Math.ceil(pageInfo.total / pageInfo.pageSize));
     baseUrl="/"
     pagePrefix="/page"
     variant="home"
-    categories={categories}
+    categoryInfos={categoryInfos}
+    about={description}
   />
 </Base>

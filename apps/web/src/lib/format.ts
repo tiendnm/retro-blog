@@ -39,3 +39,12 @@ export function wasUpdated(
   const u = Date.parse(updatedAt);
   return Number.isFinite(p) && Number.isFinite(u) && u - p >= 24 * 60 * 60 * 1000;
 }
+
+/** Ngày dạng tem "dd.mm.yyyy" (nhãn chữ pixel trên ảnh thẻ bài); rỗng nếu null/không hợp lệ. Cùng múi giờ với formatDate. */
+export function formatStamp(iso: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+}

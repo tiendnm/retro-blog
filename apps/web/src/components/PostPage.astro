@@ -4,7 +4,7 @@
 // Chỉ nhận DTO PostDetail; KHÔNG gọi Directus trực tiếp.
 import Base from '../layouts/Base.astro';
 import CoverImage from './CoverImage.astro';
-import PostCard from './PostCard.astro';
+import PaperCard from './PaperCard.astro';
 import TagList from './TagList.astro';
 import AuthorName from './AuthorName.astro';
 import { formatDate, readingMinutes, wasUpdated } from '../lib/format';
@@ -79,32 +79,20 @@ const breadcrumbScript = site
     {breadcrumbScript && <script type="application/ld+json" is:inline set:html={breadcrumbScript} />}
   </Fragment>
   <div class="reading-progress" data-reading-progress hidden aria-hidden="true"></div>
-  {
-    post.cover && (
-      <CoverImage
-        class="post__cover"
-        src={post.cover.url}
-        alt={post.cover.alt}
-        widths={[640, 960, 1200]}
-        sizes="(min-width: 1080px) 1040px, calc(100vw - 2.5rem)"
-        eager
-      />
-    )
-  }
   {preview && <p class="preview-banner" role="note">Bản xem trước — có thể là bài nháp, chưa xuất bản.</p>}
   <article class="post">
     <header class="post__header">
+      {
+        post.category && (
+          <p class="kicker">
+            <a href={`/category/${post.category.slug}`}>{post.category.name}</a>
+          </p>
+        )
+      }
       <h1>{post.title}</h1>
+      {post.excerpt && <p class="post__dek">{post.excerpt}</p>}
       <p class="meta">
         Bởi <AuthorName author={post.author} />
-        {
-          post.category && (
-            <>
-              {' · '}
-              <a href={`/category/${post.category.slug}`}>{post.category.name}</a>
-            </>
-          )
-        }
         {post.publishedAt && ` · ${formatDate(post.publishedAt)}`}
         {minutes > 0 && ` · ${minutes} phút đọc`}
         {
@@ -116,50 +104,68 @@ const breadcrumbScript = site
           )
         }
       </p>
-      <TagList tags={post.tags} />
     </header>
     {
-      tocItems.length >= MIN_TOC_ITEMS && (
-        <nav class="toc" aria-label="Mục lục">
-          <details open>
-            <summary>Mục lục</summary>
-            <ol>
-              {nestToc(tocItems).map((i) => (
-                <li>
-                  <a href={`#${i.id}`}>{i.text}</a>
-                  {i.children.length > 0 && (
-                    <ul class="toc__sub">
-                      {i.children.map((c) => (
-                        <li>
-                          <a href={`#${c.id}`}>{c.text}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </details>
-        </nav>
+      post.cover && (
+        <CoverImage
+          class="post__cover"
+          src={post.cover.url}
+          alt={post.cover.alt}
+          widths={[640, 960, 1200]}
+          sizes="(min-width: 1120px) 1080px, calc(100vw - 2.5rem)"
+          eager
+        />
       )
     }
-    <div class="prose" set:html={bodyHtml}></div>
-    {
-      !preview && (
-        <p class="share">
-          <button type="button" class="share__btn" data-share hidden>
-            Sao chép liên kết
-          </button>
-          <span class="share__status" data-share-status role="status" aria-live="polite" />
-        </p>
-      )
-    }
+    <div class:list={['post__body', { 'post__body--toc': tocItems.length >= MIN_TOC_ITEMS }]}>
+      {
+        tocItems.length >= MIN_TOC_ITEMS && (
+          <nav class="toc" aria-label="Mục lục">
+            <details open>
+              <summary>Mục lục</summary>
+              <ol>
+                {nestToc(tocItems).map((i) => (
+                  <li>
+                    <a href={`#${i.id}`}>{i.text}</a>
+                    {i.children.length > 0 && (
+                      <ul class="toc__sub">
+                        {i.children.map((c) => (
+                          <li>
+                            <a href={`#${c.id}`}>{c.text}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          </nav>
+        )
+      }
+      <div class="post__main">
+        <div class="prose" set:html={bodyHtml}></div>
+        <footer class="post__footer">
+          {post.tags.length > 0 && <TagList tags={post.tags} />}
+          {
+            !preview && (
+              <p class="share">
+                <button type="button" class="share__btn" data-share hidden>
+                  Sao chép liên kết
+                </button>
+                <span class="share__status" data-share-status role="status" aria-live="polite" />
+              </p>
+            )
+          }
+        </footer>
+      </div>
+    </div>
   </article>
   {
     related.length > 0 && (
       <section class="related" aria-labelledby="related-heading">
-        <h2 class="dir-heading" id="related-heading">Bài liên quan</h2>
-        <ul class="post-list">{related.map((r) => <PostCard post={r} />)}</ul>
+        <h2 class="section-label" id="related-heading">Bài liên quan</h2>
+        <ul class="paper-grid">{related.map((r) => <PaperCard post={r} />)}</ul>
       </section>
     )
   }

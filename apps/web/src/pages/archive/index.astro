@@ -21,7 +21,7 @@ const years = [...new Set(months.map((m) => m.year))];
     ) : (
       years.map((year) => (
         <section class="archive-year" aria-labelledby={`y${year}`}>
-          <h2 class="dir-heading" id={`y${year}`}>{year}</h2>
+          <h2 class="section-label" id={`y${year}`}>{year}</h2>
           <ul class="archive-months">
             {months
               .filter((m) => m.year === year)

@@ -1,0 +1,20 @@
+---
+// PostRow — dòng gọn có số thứ tự (cột "Mới đăng" cạnh bài nổi bật ở trang chủ). Chỉ nhận DTO PostSummary.
+import type { PostSummary } from '../lib/types';
+import { formatDate } from '../lib/format';
+
+interface Props {
+  post: PostSummary;
+  index: number;
+}
+const { post, index } = Astro.props;
+---
+
+<li class="post-row">
+  <span class="post-row__no" aria-hidden="true">{String(index).padStart(2, '0')}</span>
+  <div>
+    {post.category && <p class="post-row__cat">{post.category.name}</p>}
+    <h3><a href={`/posts/${post.slug}`}>{post.title}</a></h3>
+    {post.publishedAt && <p class="meta">{formatDate(post.publishedAt)}</p>}
+  </div>
+</li>

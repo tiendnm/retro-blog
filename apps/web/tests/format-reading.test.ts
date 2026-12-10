@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readingMinutes, wasUpdated } from '../src/lib/format';
+import { formatStamp, readingMinutes, wasUpdated } from '../src/lib/format';
 
 describe('readingMinutes', () => {
   const words = (n: number) => Array.from({ length: n }, (_, i) => `từ${i}`).join(' ');
@@ -23,5 +23,16 @@ describe('wasUpdated', () => {
     expect(wasUpdated(null, '2026-11-03T00:00:00Z')).toBe(false);
     expect(wasUpdated('2026-11-01T00:00:00Z', null)).toBe(false);
     expect(wasUpdated('hỏng', 'hỏng')).toBe(false);
+  });
+});
+
+describe('formatStamp', () => {
+  it('dd.mm.yyyy, có số 0 đứng đầu', () => {
+    expect(formatStamp('2026-03-05T10:00:00')).toBe('05.03.2026');
+    expect(formatStamp('2026-12-09T08:00:00')).toBe('09.12.2026');
+  });
+  it('rỗng khi null hoặc không hợp lệ', () => {
+    expect(formatStamp(null)).toBe('');
+    expect(formatStamp('không phải ngày')).toBe('');
   });
 });

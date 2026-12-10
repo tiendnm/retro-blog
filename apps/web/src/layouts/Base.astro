@@ -8,13 +8,23 @@
 // - Canonical = SELF-REFERENCING: mỗi trang (kể cả pagination /page/N) trỏ về
 //   CHÍNH URL của nó. Chỉ mục: trang chủ + bài viết (+ chuyên mục đủ bài) được index; mọi trang danh sách mỏng
 //   (thẻ, lưu trữ, tác giả, phân trang…) truyền `noindex` → `noindex,follow` và không vào sitemap (lib/indexing.ts).
-// Font self-host (IBM Plex Mono — nét dày hơn Courier New, đủ dấu tiếng Việt).
+// Font self-host (đủ dấu tiếng Việt): Plex Sans (thân bài), Plex Sans Condensed (tiêu đề), Plex Mono (nhãn, meta, code),
+// VT323 (chữ pixel: logo, nhãn chuyên mục, tem ngày — chỉ dùng cho chữ ngắn).
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-ext-400.css';
+import '@fontsource/ibm-plex-sans/vietnamese-400.css';
+import '@fontsource/ibm-plex-sans/latin-400-italic.css';
+import '@fontsource/ibm-plex-sans/vietnamese-400-italic.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-sans/vietnamese-600.css';
+import '@fontsource/ibm-plex-sans-condensed/latin-700.css';
+import '@fontsource/ibm-plex-sans-condensed/latin-ext-700.css';
+import '@fontsource/ibm-plex-sans-condensed/vietnamese-700.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
-import '@fontsource/ibm-plex-mono/latin-700.css';
 import '@fontsource/ibm-plex-mono/latin-ext-400.css';
-import '@fontsource/ibm-plex-mono/latin-ext-700.css';
 import '@fontsource/ibm-plex-mono/vietnamese-400.css';
-import '@fontsource/ibm-plex-mono/vietnamese-700.css';
+import '@fontsource/vt323/latin-400.css';
+import '@fontsource/vt323/vietnamese-400.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -76,7 +86,7 @@ const cfBeacon = noBeacon ? null : cfBeaconAttr(process.env.PUBLIC_CF_BEACON_TOK
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#c0c0c0" />
+    <meta name="theme-color" content="#17161b" />
     {/* Autodiscovery: trình đọc RSS tự tìm feed từ bất kỳ trang nào */}
     <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} — RSS`} href="/rss.xml" />
 
