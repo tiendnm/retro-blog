@@ -62,7 +62,6 @@
   --container-max: 1120px; /* khung mọi trang (đầu/chân trang thẳng hàng nội dung) */
   --container-pad-x: 1.25rem;
   --reading-width: 43rem; /* cột đọc ~70 ký tự */
-  --toc-col: 15rem; /* cột mục lục trang bài (màn rộng) */
 
   --border-width: 1px;
   --rule-width: 1.5px;
@@ -874,25 +873,10 @@ main {
   grid-template-columns: minmax(0, var(--reading-width));
   justify-content: center;
 }
-/* Màn rộng + bài có mục lục: bố cục hai cột trong khung trang. Mục lục dính ở cột trái
-   (thẳng mép logo), tiêu đề/tóm tắt/chữ cùng canh trái theo cột đọc → mọi mép đều khớp.
-   Màn hẹp: mục lục là hộp ở đầu bài, cột đọc giữa trang. */
+/* Màn rộng: mục lục dính ở cột trái hẹp, cột đọc bên phải */
 @media (min-width: 1100px) {
-  .post--toc .post__header {
-    max-width: none;
-    margin-left: calc(var(--toc-col) + var(--space-12));
-    margin-right: 0;
-    text-align: left;
-  }
-  .post--toc .post__header h1 {
-    max-width: 48rem;
-  }
-  .post--toc .post__dek {
-    margin-left: 0;
-  }
   .post__body--toc {
-    grid-template-columns: var(--toc-col) minmax(0, var(--reading-width));
-    justify-content: start;
+    grid-template-columns: 15rem minmax(0, var(--reading-width));
     column-gap: var(--space-12);
   }
   .post__body--toc .toc {
@@ -903,41 +887,24 @@ main {
     max-height: calc(100vh - 3rem);
     overflow: auto;
     margin: 0;
-    padding: 0;
+    padding: 0 0 0 var(--space-4);
     background: none;
     border: 0;
+    border-left: 2px solid var(--color-border);
     box-shadow: none;
     font-size: 0.85rem;
     line-height: 1.4;
-  }
-  .post__body--toc .toc summary {
-    padding-bottom: var(--space-2);
-    border-bottom: var(--rule-width) solid var(--color-rule);
   }
   .post__body--toc .toc ol {
     padding-left: 0;
     list-style: none;
   }
-  .post__body--toc .toc .toc__sub {
-    padding-left: var(--space-3);
-    list-style: none;
-  }
   .post__body--toc .toc a {
-    display: block;
-    padding: 0.15rem 0 0.15rem var(--space-3);
-    border-left: 3px solid transparent;
     color: var(--color-muted);
   }
   .post__body--toc .toc a:hover,
   .post__body--toc .toc a:focus-visible {
     color: var(--color-text);
-    text-decoration: none;
-  }
-  /* Mục đang đọc (scripts/toc-spy.ts) */
-  .post__body--toc .toc a[aria-current="true"] {
-    color: var(--color-text);
-    font-weight: 600;
-    border-left-color: var(--amber);
   }
   .post__body--toc .post__main {
     grid-column: 2;
@@ -964,11 +931,6 @@ main {
 }
 .toc li + li {
   margin-top: var(--space-2);
-}
-@media (min-width: 1100px) {
-  .post__body--toc .toc li + li {
-    margin-top: 0.1rem;
-  }
 }
 .toc a {
   color: var(--color-text);
