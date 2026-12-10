@@ -59,4 +59,4 @@ Chạy trong `apps/web`: `pnpm exec biome lint .` · `pnpm exec biome format .` 
 
 ## 6. Review giao diện nhiều theme
 
-Ô **Giao diện** ở header đổi theme ngay (lưu ở `localStorage` khoá `retro-theme`, riêng từng trình duyệt). Xoá lựa chọn: `localStorage.removeItem('retro-theme')` rồi tải lại → về theme mặc định. Chi tiết token/theme: [07b §3.6](./07b-design-system.md).
+Nút **☾ Tối / ☀ Sáng** ở header đổi chế độ ngay (lưu ở `localStorage` khoá `retro-theme`, riêng từng trình duyệt; chưa chọn thì theo cài đặt sáng/tối của máy). Xoá lựa chọn: `localStorage.removeItem('retro-theme')` rồi tải lại. Chi tiết token/chế độ: [07b §3.5](./07b-design-system.md).

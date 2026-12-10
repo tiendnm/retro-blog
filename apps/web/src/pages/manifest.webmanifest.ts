@@ -20,8 +20,8 @@ export const GET: APIRoute = async () => {
     start_url: '/',
     scope: '/',
     display: 'browser',
-    background_color: '#c0c0c0',
-    theme_color: '#c0c0c0',
+    background_color: '#f5f3ee',
+    theme_color: '#17161b',
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
