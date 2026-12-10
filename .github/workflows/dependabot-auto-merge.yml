@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - id: meta
-        uses: dependabot/fetch-metadata@v2
+        uses: dependabot/fetch-metadata@v3
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Bật auto-merge cho minor/patch (npm, github-actions)
