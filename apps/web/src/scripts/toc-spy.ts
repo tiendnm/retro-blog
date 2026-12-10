@@ -27,6 +27,12 @@ function init(): void {
     links[current]?.removeAttribute('aria-current');
     if (idx >= 0) links[idx].setAttribute('aria-current', 'true');
     current = idx;
+    // Chỉ mở mục con của phần đang đọc (CSS thu gọn các .toc__sub khác ở chế độ mục lục dính)
+    const openLi = idx >= 0 ? links[idx].closest('ol > li') : null;
+    for (const li of document.querySelectorAll('.toc ol > li.is-open')) {
+      if (li !== openLi) li.classList.remove('is-open');
+    }
+    openLi?.classList.add('is-open');
   };
   window.addEventListener(
     'scroll',
