@@ -382,17 +382,24 @@ main {
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
+/* Link và nút Sáng/Tối cùng một hộp cao 32px, chữ căn giữa theo chiều dọc → thẳng hàng */
+.site-nav a,
+.site-nav .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  line-height: 1;
+}
 .site-nav a {
   color: var(--on-ink);
   text-decoration: none;
-  padding: var(--space-1) 0;
-  border-bottom: 2px solid transparent;
+  padding: 0;
 }
 .site-nav a:hover,
 .site-nav a:focus-visible,
 .site-nav a[aria-current="page"] {
   color: var(--amber);
-  border-bottom-color: var(--amber);
+  box-shadow: inset 0 -2px 0 var(--amber);
 }
 .nav-toggle,
 .theme-toggle {
@@ -436,7 +443,6 @@ main {
     padding: var(--space-3) 0;
     min-height: 44px;
     border-top: var(--border-width) solid #34323a;
-    border-bottom: 0;
   }
   .site-nav .theme-toggle {
     margin: var(--space-3) 0 var(--space-2);
