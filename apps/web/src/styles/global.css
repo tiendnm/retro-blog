@@ -873,14 +873,19 @@ main {
   grid-template-columns: minmax(0, var(--reading-width));
   justify-content: center;
 }
-/* Màn rộng: mục lục dính ở cột trái hẹp, cột đọc bên phải */
-@media (min-width: 1100px) {
+/* Màn rộng: cột đọc luôn ở chính giữa trang; mục lục dính ở lề trái (khối được nới ra
+   ngoài khung 1120px để lề đủ rộng), lề phải để trống cho cân. Màn hẹp hơn: mục lục là hộp ở đầu bài. */
+@media (min-width: 1240px) {
   .post__body--toc {
-    grid-template-columns: 15rem minmax(0, var(--reading-width));
+    grid-template-columns: 1fr minmax(0, var(--reading-width)) 1fr;
     column-gap: var(--space-12);
+    margin-inline: calc(50% - min(50vw, 760px) + var(--container-pad-x));
   }
   .post__body--toc .toc {
     grid-column: 1;
+    justify-self: end;
+    width: 100%;
+    max-width: 17rem;
     position: sticky;
     top: var(--space-6);
     align-self: start;
