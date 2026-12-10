@@ -59,7 +59,7 @@
   --space-16: 4rem;
 
   /* ---- Bề rộng ---------------------------------------------------------- */
-  --container-max: 1120px; /* khung mọi trang (đầu/chân trang thẳng hàng nội dung) */
+  --container-max: 1280px; /* khung mọi trang (đầu/chân trang thẳng hàng nội dung) */
   --container-pad-x: 1.25rem;
   --reading-width: 43rem; /* cột đọc ~70 ký tự */
 
@@ -873,10 +873,10 @@ main {
   grid-template-columns: minmax(0, var(--reading-width));
   justify-content: center;
 }
-/* Màn rộng: mục lục dính ở cột trái hẹp, cột đọc bên phải */
-@media (min-width: 1100px) {
+/* Màn ≥1300px: cột đọc giữa trang; mục lục dính ở lề trái, thẳng mép logo (khung 1280px đủ rộng cho lề). Màn hẹp hơn: hộp ở đầu bài. */
+@media (min-width: 1300px) {
   .post__body--toc {
-    grid-template-columns: 15rem minmax(0, var(--reading-width));
+    grid-template-columns: 1fr minmax(0, var(--reading-width)) 1fr;
     column-gap: var(--space-12);
   }
   .post__body--toc .toc {
