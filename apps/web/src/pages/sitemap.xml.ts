@@ -8,6 +8,7 @@
 // Song ngữ (ADR-0018): khi đã có bài tiếng Anh, thêm bản /en và xhtml:link hreflang cho mỗi cặp (cùng tập với <head>).
 import type { APIRoute } from 'astro';
 import {
+  getPageTranslationsBySlug,
   getTranslationPairs,
   hasPublishedContent,
   listCategoryInfos,
@@ -24,6 +25,22 @@ export const GET: APIRoute = async ({ site }) => {
   const locales: Locale[] = (await hasPublishedContent('en')) ? [...LOCALES] : ['vi'];
   const pairs: Map<string, PostTranslation> =
     locales.length > 1 ? await getTranslationPairs() : new Map();
+  const pagePairs: Map<string, PostTranslation> =
+    locales.length > 1 ? await getPageTranslationsBySlug() : new Map();
+  const pairAlternates = (
+    locale: Locale,
+    self: string,
+    tr: PostTranslation | undefined,
+    otherPath: string | null,
+  ) => {
+    if (!tr || !otherPath) return undefined;
+    const viPath = locale === 'vi' ? self : otherPath;
+    return [
+      { hreflang: HTML_LANG[locale], href: base + self },
+      { hreflang: HTML_LANG[tr.language], href: base + otherPath },
+      { hreflang: 'x-default', href: base + viPath },
+    ];
+  };
   const both = (path: string) =>
     locales.length > 1
       ? [
@@ -66,7 +83,19 @@ export const GET: APIRoute = async ({ site }) => {
     for (const c of categories.filter((x) => isCategoryIndexable(x.count))) {
       entries.push({ loc: loc(`/category/${c.slug}`), alternates: both(`/category/${c.slug}`) });
     }
-    for (const p of pages) entries.push({ loc: loc(`/${p.slug}`) });
+    for (const p of pages) {
+      const tr = pagePairs.get(`${locale}:${p.slug}`);
+      const self = localizePath(`/${p.slug}`, locale);
+      entries.push({
+        loc: base + self,
+        alternates: pairAlternates(
+          locale,
+          self,
+          tr,
+          tr ? localizePath(`/${tr.slug}`, tr.language) : null,
+        ),
+      });
+    }
   }
 
   return new Response(buildSitemapXml(entries), {

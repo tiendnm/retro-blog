@@ -388,13 +388,17 @@ export function buildTranslationPairs(rows: TranslationRow[]): Map<string, PostT
   return pairs;
 }
 
-let translationRowsCache: Promise<TranslationRow[]> | undefined;
-/** Mọi bài đọc được (id, slug, ngôn ngữ, bản gốc) — một request cho cả lần build. */
-function listTranslationRows(): Promise<TranslationRow[]> {
-  if (import.meta.env.PROD && translationRowsCache) return translationRowsCache;
-  const p = directusGet<RawPost[]>(
-    '/items/posts?fields=id,slug,language,translation_of&limit=-1',
-  ).then((r) =>
+type TranslatableCollection = 'posts' | 'pages';
+const translationRowsCache = new Map<TranslatableCollection, Promise<TranslationRow[]>>();
+/** Mọi bài/trang đọc được (id, slug, ngôn ngữ, bản gốc) — một request mỗi collection cho cả lần build. */
+function listTranslationRows(
+  collection: TranslatableCollection = 'posts',
+): Promise<TranslationRow[]> {
+  const cached = translationRowsCache.get(collection);
+  if (import.meta.env.PROD && cached) return cached;
+  const p = directusGet<
+    { id: string; slug: string; language?: string | null; translation_of?: string | null }[]
+  >(`/items/${collection}?fields=id,slug,language,translation_of&limit=-1`).then((r) =>
     r.data.map((x) => ({
       id: x.id,
       slug: x.slug,
@@ -402,7 +406,7 @@ function listTranslationRows(): Promise<TranslationRow[]> {
       translationOf: x.translation_of ?? null,
     })),
   );
-  if (import.meta.env.PROD) translationRowsCache = p;
+  if (import.meta.env.PROD) translationRowsCache.set(collection, p);
   return p;
 }
 
@@ -416,8 +420,23 @@ export async function getTranslationPairs(): Promise<Map<string, PostTranslation
   return buildTranslationPairs(await listTranslationRows());
 }
 
-async function findTranslation(self: TranslationRow): Promise<PostTranslation | null> {
-  const rows = await listTranslationRows();
+/** Cặp bản dịch của trang tĩnh, khóa `<ngôn ngữ>:<slug>` (sitemap). */
+export async function getPageTranslationsBySlug(): Promise<Map<string, PostTranslation>> {
+  const rows = await listTranslationRows('pages');
+  const pairs = buildTranslationPairs(rows);
+  const out = new Map<string, PostTranslation>();
+  for (const r of rows) {
+    const tr = pairs.get(r.id);
+    if (tr) out.set(`${r.language}:${r.slug}`, tr);
+  }
+  return out;
+}
+
+async function findTranslation(
+  self: TranslationRow,
+  collection: TranslatableCollection = 'posts',
+): Promise<PostTranslation | null> {
+  const rows = await listTranslationRows(collection);
   // Bài đang xem có thể là bản nháp (máy chủ xem trước) nên chưa nằm trong danh sách: thêm chính nó trước khi ghép.
   const all = rows.some((r) => r.id === self.id) ? rows : [...rows, self];
   return buildTranslationPairs(all).get(self.id) ?? null;
@@ -476,6 +495,9 @@ export async function getPostBySlug(slug: string, locale?: Locale): Promise<Post
 
 // ---- Trang tĩnh (collection pages: Giới thiệu, Liên hệ, Chính sách riêng tư…) ----
 interface RawPage {
+  id: string;
+  language?: string | null;
+  translation_of?: string | null;
   title: string;
   slug: string;
   body?: string | null;
@@ -537,13 +559,23 @@ export async function getPageBySlug(
   try {
     const { data } = await directusGet<RawPage[]>(
       `/items/pages?filter[slug][_eq]=${encodeURIComponent(slug)}&${langFilter(locale)}` +
-        '&fields=title,slug,body,description,date_updated&limit=1',
+        '&fields=id,language,translation_of,title,slug,body,description,date_updated&limit=1',
     );
     const p = data[0];
     if (!p) return null;
+    const translation = await findTranslation(
+      {
+        id: p.id,
+        slug: p.slug,
+        language: toLocale(p.language),
+        translationOf: p.translation_of ?? null,
+      },
+      'pages',
+    );
     return {
       title: p.title,
       slug: p.slug,
+      translation,
       body: p.body ? await renderBody(p.body) : null,
       description: p.description?.trim() || null,
       updatedAt: p.date_updated ?? null,
