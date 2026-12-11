@@ -16,7 +16,7 @@ export function rewriteAssetUrls(html: string, publicUrl: string): string {
 
 // Tối ưu ảnh asset Directus trong body: thay URL gốc (TinyMCE hay lưu `?width=4000&height=3000`)
 // bằng srcset webp nhiều cỡ, để không tải ảnh gốc cho khung ~680px. Chạy SAU sanitizeBody + rewriteAssetUrls.
-const BODY_IMG_WIDTHS = [640, 960, 1200, 1600];
+export const BODY_IMG_WIDTHS = [640, 960, 1200, 1600];
 const BODY_IMG_SIZES = '(min-width: 1080px) 1040px, calc(100vw - 2.5rem)';
 const IMG_ASSET =
   /<img\b([^>]*?)\bsrc=(["'])([^"']*?\/assets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\.\w+)?(?:\?([^"']*))?\2([^>]*)>/gi;
@@ -53,26 +53,53 @@ export function assetIdsNeedingSize(html: string): string[] {
   return [...ids];
 }
 
-export function optimizeBodyImages(html: string, sizes?: ReadonlyMap<string, AssetSize>): string {
+/** Id (chữ thường) của mọi ảnh asset Directus trong body — để đóng watermark trước khi `optimizeBodyImages` viết lại URL. */
+export function bodyImageAssetIds(html: string): string[] {
+  const ids = new Set<string>();
+  for (const m of html.matchAll(IMG_ASSET)) {
+    const id = ASSET_ID.exec(m[3])?.[1];
+    if (id) ids.add(id.toLowerCase());
+  }
+  return [...ids];
+}
+
+export interface BodyImageOptions {
+  /**
+   * URL thay thế cho một cỡ ảnh (vd bản đã đóng watermark, phục vụ từ site). Trả null → dùng transform Directus như cũ.
+   * Khi có URL thay thế, thẻ `<img>` được gắn thêm `data-full` (bản lớn cho lightbox).
+   */
+  variantUrl?: (id: string, width: number) => string | null;
+  /** Cỡ bản lớn cho lightbox (truyền cho `variantUrl`). */
+  fullWidth?: number;
+}
+
+export function optimizeBodyImages(
+  html: string,
+  sizes?: ReadonlyMap<string, AssetSize>,
+  opts: BodyImageOptions = {},
+): string {
   return html.replace(
     IMG_ASSET,
     (_m, before: string, q: string, base: string, query: string | undefined, after: string) => {
-      const variant = (w: number) => `${base}?width=${w}&amp;quality=80&amp;format=webp`;
+      const id = ASSET_ID.exec(base)?.[1]?.toLowerCase() ?? '';
+      const custom = id && opts.variantUrl ? opts.variantUrl : null;
+      const variant = (w: number) =>
+        custom?.(id, w) ?? `${base}?width=${w}&amp;quality=80&amp;format=webp`;
+      const full = custom && opts.fullWidth ? custom(id, opts.fullWidth) : null;
       const srcset = BODY_IMG_WIDTHS.map((w) => `${variant(w)} ${w}w`).join(', ');
       const src = variant(BODY_IMG_WIDTHS[1]);
       // Kích thước gốc nằm trong query TinyMCE (?width=&height=) → đặt width/height để trình duyệt giữ chỗ, hết giật layout.
       // Tác giả đã kéo đổi cỡ ảnh trong trình soạn thảo (TinyMCE ghi width+height) → giữ nguyên, không đè bằng cỡ gốc.
       const dims = hasAuthorSize(`${before}${after}`)
         ? null
-        : (intrinsicSize(query) ??
-          sizes?.get(ASSET_ID.exec(base)?.[1]?.toLowerCase() ?? '') ??
-          null);
+        : (intrinsicSize(query) ?? sizes?.get(id) ?? null);
       const strip = dims
-        ? /\s(srcset|sizes|decoding|width|height)=(["'])[^"']*\2/gi
-        : /\s(srcset|sizes|decoding)=(["'])[^"']*\2/gi;
+        ? /\s(srcset|sizes|decoding|data-full|width|height)=(["'])[^"']*\2/gi
+        : /\s(srcset|sizes|decoding|data-full)=(["'])[^"']*\2/gi;
       const rest = `${before}${after}`.replace(/\s*\/\s*$/, '').replace(strip, '');
       const size = dims ? ` width=${q}${dims.w}${q} height=${q}${dims.h}${q}` : '';
-      return `<img${rest} src=${q}${src}${q} srcset=${q}${srcset}${q} sizes=${q}${BODY_IMG_SIZES}${q} decoding=${q}async${q}${size}>`;
+      const fullAttr = full ? ` data-full=${q}${full}${q}` : '';
+      return `<img${rest} src=${q}${src}${q} srcset=${q}${srcset}${q} sizes=${q}${BODY_IMG_SIZES}${q} decoding=${q}async${q}${size}${fullAttr}>`;
     },
   );
 }
