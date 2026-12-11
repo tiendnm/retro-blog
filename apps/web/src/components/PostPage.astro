@@ -14,6 +14,7 @@ import { pickRelatedPosts } from '../lib/related';
 import { firstBodyImage, toOgImage } from '../lib/og-image';
 import { buildToc, MIN_TOC_ITEMS, nestToc } from '../lib/toc';
 import type { PostDetail } from '../lib/types';
+import { i18nFor } from '../lib/i18n';
 
 interface Props {
   post: PostDetail;
@@ -21,6 +22,7 @@ interface Props {
   preview?: boolean;
 }
 const { post, preview = false } = Astro.props;
+const { locale, m, href } = i18nFor(Astro.url);
 const { siteName, defaultOgImage } = await getSiteSettings();
 
 // body là HTML do CMS lưu (input-rich-text-html, ADR-0011). Nội dung do Editor tin cậy
@@ -34,7 +36,8 @@ const related = pickRelatedPosts(post, (await listPublishedPosts({ page: 1, page
 
 // URL/ảnh tuyệt đối cho structured data + article meta (Sprint 6.5).
 const site = Astro.site;
-const pageUrl = site ? new URL(`/posts/${post.slug}`, site).href : `/posts/${post.slug}`;
+const postPath = href(`/posts/${post.slug}`);
+const pageUrl = site ? new URL(postPath, site).href : postPath;
 // Ảnh chia sẻ: ảnh bìa → ảnh đầu tiên trong thân bài → ảnh mặc định của site (Base tự áp khi `shareImage` rỗng).
 const shareImage = post.cover?.url ?? firstBodyImage(bodyHtml) ?? undefined;
 const fallbackImage = defaultOgImage?.url ?? '/og-default.png';
@@ -52,9 +55,9 @@ const jsonLdScript = serializeJsonLd(
 const breadcrumbScript = site
   ? serializeJsonLd(
       buildBreadcrumbJsonLd([
-        { name: siteName, url: new URL('/', site).href },
+        { name: siteName, url: new URL(href('/'), site).href },
         ...(post.category
-          ? [{ name: post.category.name, url: new URL(`/category/${post.category.slug}`, site).href }]
+          ? [{ name: post.category.name, url: new URL(href(`/category/${post.category.slug}`), site).href }]
           : []),
         { name: post.title, url: pageUrl },
       ]),
@@ -79,27 +82,27 @@ const breadcrumbScript = site
     {breadcrumbScript && <script type="application/ld+json" is:inline set:html={breadcrumbScript} />}
   </Fragment>
   <div class="reading-progress" data-reading-progress hidden aria-hidden="true"></div>
-  {preview && <p class="preview-banner" role="note">Bản xem trước — có thể là bài nháp, chưa xuất bản.</p>}
+  {preview && <p class="preview-banner" role="note">{m.previewBanner}</p>}
   <article class="post">
     <header class="post__header">
       {
         post.category && (
           <p class="kicker">
-            <a href={`/category/${post.category.slug}`}>{post.category.name}</a>
+            <a href={href(`/category/${post.category.slug}`)}>{post.category.name}</a>
           </p>
         )
       }
       <h1>{post.title}</h1>
       {post.excerpt && <p class="post__dek">{post.excerpt}</p>}
       <p class="meta">
-        Bởi <AuthorName author={post.author} />
-        {post.publishedAt && ` · ${formatDate(post.publishedAt)}`}
-        {minutes > 0 && ` · ${minutes} phút đọc`}
+        {m.byAuthor} <AuthorName author={post.author} />
+        {post.publishedAt && ` · ${formatDate(post.publishedAt, locale)}`}
+        {minutes > 0 && ` · ${m.minutesRead(minutes)}`}
         {
           wasUpdated(post.publishedAt, post.updatedAt) && (
             <>
               {' · '}
-              <time datetime={post.updatedAt ?? undefined}>cập nhật {formatDate(post.updatedAt ?? null)}</time>
+              <time datetime={post.updatedAt ?? undefined}>{m.updatedOn(formatDate(post.updatedAt ?? null, locale))}</time>
             </>
           )
         }
@@ -120,9 +123,9 @@ const breadcrumbScript = site
     <div class:list={['post__body', { 'post__body--toc': tocItems.length >= MIN_TOC_ITEMS }]}>
       {
         tocItems.length >= MIN_TOC_ITEMS && (
-          <nav class="toc" aria-label="Mục lục">
+          <nav class="toc" aria-label={m.toc}>
             <details open>
-              <summary>Mục lục</summary>
+              <summary>{m.toc}</summary>
               <ol>
                 {nestToc(tocItems).map((i) => (
                   <li>
@@ -151,7 +154,7 @@ const breadcrumbScript = site
             !preview && (
               <p class="share">
                 <button type="button" class="share__btn" data-share hidden>
-                  Sao chép liên kết
+                  {m.copyLink}
                 </button>
                 <span class="share__status" data-share-status role="status" aria-live="polite" />
               </p>
@@ -164,7 +167,7 @@ const breadcrumbScript = site
   {
     related.length > 0 && (
       <section class="related" aria-labelledby="related-heading">
-        <h2 class="section-label" id="related-heading">Bài liên quan</h2>
+        <h2 class="section-label" id="related-heading">{m.relatedPosts}</h2>
         <ul class="paper-grid">{related.map((r) => <PaperCard post={r} />)}</ul>
       </section>
     )

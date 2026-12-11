@@ -31,6 +31,7 @@ import Footer from '../components/Footer.astro';
 import { getSiteSettings } from '../lib/directus';
 import { CF_BEACON_SRC, cfBeaconAttr } from '../lib/analytics';
 import { toOgImage } from '../lib/og-image';
+import { HTML_LANG, OG_LOCALE, i18nFor } from '../lib/i18n';
 
 interface Props {
   title: string;
@@ -45,6 +46,7 @@ interface Props {
   noBeacon?: boolean;
 }
 const { title, description, image, type = 'website', noindex = false, noBeacon = false } = Astro.props;
+const { locale, m, href } = i18nFor(Astro.url);
 
 // Cấu hình site từ CMS (ADR-0012; có fallback mặc định).
 const settings = await getSiteSettings();
@@ -71,7 +73,7 @@ const cfBeacon = noBeacon ? null : cfBeaconAttr(process.env.PUBLIC_CF_BEACON_TOK
 ---
 
 <!doctype html>
-<html lang="vi">
+<html lang={HTML_LANG[locale]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -88,12 +90,12 @@ const cfBeacon = noBeacon ? null : cfBeaconAttr(process.env.PUBLIC_CF_BEACON_TOK
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#17161b" />
     {/* Autodiscovery: trình đọc RSS tự tìm feed từ bất kỳ trang nào */}
-    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} — RSS`} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} — RSS`} href={href('/rss.xml')} />
 
     {/* OpenGraph — link chia sẻ (Facebook/Zalo/…) hiển thị đẹp */}
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:locale" content={OG_LOCALE[locale]} />
     <meta property="og:title" content={title} />
     {metaDescription && <meta property="og:description" content={metaDescription} />}
     <meta property="og:url" content={canonical} />
@@ -114,13 +116,13 @@ const cfBeacon = noBeacon ? null : cfBeaconAttr(process.env.PUBLIC_CF_BEACON_TOK
     {cfBeacon && <script is:inline defer src={CF_BEACON_SRC} data-cf-beacon={cfBeacon} />}
   </head>
   <body>
-    <a class="skip-link" href="#main">Bỏ qua tới nội dung</a>
+    <a class="skip-link" href="#main">{m.skipLink}</a>
     <Header />
     <main id="main">
       <slot />
     </main>
     <Footer />
-    <button type="button" class="to-top" data-to-top hidden aria-label="Lên đầu trang" title="Lên đầu trang">▲</button>
+    <button type="button" class="to-top" data-to-top hidden aria-label={m.toTop} title={m.toTop}>▲</button>
   </body>
 </html>
 

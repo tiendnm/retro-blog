@@ -5,26 +5,28 @@ import Base from '../layouts/Base.astro';
 import PostListView from '../components/PostListView.astro';
 import { getSiteSettings, listCategoryInfos, listPublishedPosts } from '../lib/directus';
 import { buildWebSiteJsonLd, serializeJsonLd } from '../lib/json-ld';
+import { i18nFor } from '../lib/i18n';
 
 const { siteName, description } = await getSiteSettings();
+const { m, href } = i18nFor(Astro.url);
 const webSiteScript = Astro.site
-  ? serializeJsonLd(buildWebSiteJsonLd(siteName, new URL('/', Astro.site).href, description))
+  ? serializeJsonLd(buildWebSiteJsonLd(siteName, new URL(href('/'), Astro.site).href, description))
   : null;
 const categoryInfos = await listCategoryInfos();
 const { items, pageInfo } = await listPublishedPosts({ page: 1 });
 const totalPages = Math.max(1, Math.ceil(pageInfo.total / pageInfo.pageSize));
 ---
 
-<Base title={`${siteName} — Bài viết mới nhất`} description={description}>
+<Base title={m.homeTitle(siteName)} description={description}>
   {webSiteScript && <script slot="head" type="application/ld+json" is:inline set:html={webSiteScript} />}
   <PostListView
-    heading="Bài viết mới nhất"
+    heading={m.latestPosts}
     items={items}
-    emptyText="Chưa có bài viết nào được xuất bản."
+    emptyText={m.noPublishedPosts}
     currentPage={1}
     totalPages={totalPages}
-    baseUrl="/"
-    pagePrefix="/page"
+    baseUrl={href('/')}
+    pagePrefix={href('/page')}
     variant="home"
     categoryInfos={categoryInfos}
     about={description}

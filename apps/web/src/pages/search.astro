@@ -4,18 +4,20 @@
 // noindex: trang kết quả không có nội dung riêng để công cụ tìm kiếm lập chỉ mục.
 import Base from '../layouts/Base.astro';
 import { getSiteSettings } from '../lib/directus';
+import { i18nFor } from '../lib/i18n';
 
 const { siteName } = await getSiteSettings();
+const { m, href } = i18nFor(Astro.url);
 ---
 
-<Base title={`Tìm kiếm — ${siteName}`} description={`Tìm bài viết trên ${siteName}.`} noindex noBeacon>
-  <h1>Tìm kiếm</h1>
-  <form class="search-form" role="search" action="/search" method="get">
-    <label for="q">Từ khoá</label>
-    <input id="q" name="q" type="search" autocomplete="off" autofocus placeholder="vd: pentium 4, bo mạch chủ…" />
-    <button type="submit">Tìm</button>
+<Base title={m.searchTitle(siteName)} description={m.searchDesc(siteName)} noindex noBeacon>
+  <h1>{m.searchHeading}</h1>
+  <form class="search-form" role="search" action={href('/search')} method="get">
+    <label for="q">{m.searchLabel}</label>
+    <input id="q" name="q" type="search" autocomplete="off" autofocus placeholder={m.searchPlaceholder} />
+    <button type="submit">{m.searchSubmit}</button>
   </form>
-  <noscript><p class="empty-state">Tìm kiếm cần bật JavaScript.</p></noscript>
+  <noscript><p class="empty-state">{m.searchNoJs}</p></noscript>
   <p class="meta" id="search-status" role="status" aria-live="polite"></p>
   <ul class="post-list" id="search-results"></ul>
 </Base>

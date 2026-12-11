@@ -8,6 +8,7 @@ import {
   getSiteSettings,
   listPostsByAuthor,
 } from '../../../../lib/directus';
+import { i18nFor } from '../../../../lib/i18n';
 
 export async function getStaticPaths() {
   const slugs = await getAllAuthorSlugs();
@@ -31,20 +32,21 @@ export async function getStaticPaths() {
 const { siteName } = await getSiteSettings();
 const { slug } = Astro.params;
 const { items, currentPage, totalPages, authorName } = Astro.props;
+const { m, href } = i18nFor(Astro.url);
 ---
 
 <Base
   noindex
-  title={`${authorName} — Trang ${currentPage} — ${siteName}`}
-  description={`Các bài viết của ${authorName} trên ${siteName} — Trang ${currentPage}.`}
+  title={m.authorPagedTitle(authorName, currentPage, siteName)}
+  description={m.authorPagedDesc(authorName, currentPage, siteName)}
 >
   <PostListView
-    heading={`Tác giả: ${authorName}`}
+    heading={m.authorHeading(authorName)}
     items={items}
-    emptyText="Tác giả này chưa có bài viết nào."
+    emptyText={m.authorEmpty}
     currentPage={currentPage}
     totalPages={totalPages}
-    baseUrl={`/author/${slug}`}
-    pagePrefix={`/author/${slug}/page`}
+    baseUrl={href(`/author/${slug}`)}
+    pagePrefix={href(`/author/${slug}/page`)}
   />
 </Base>

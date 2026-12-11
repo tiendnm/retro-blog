@@ -3,6 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import PostListView from '../../components/PostListView.astro';
 import { getSiteSettings, listCategories, listPublishedPosts } from '../../lib/directus';
+import { i18nFor } from '../../lib/i18n';
 
 export async function getStaticPaths() {
   const { pageInfo } = await listPublishedPosts({ page: 1 });
@@ -18,21 +19,22 @@ export async function getStaticPaths() {
 const { siteName } = await getSiteSettings();
 const categories = await listCategories();
 const { items, currentPage, totalPages } = Astro.props;
+const { m, href } = i18nFor(Astro.url);
 ---
 
 <Base
   noindex
-  title={`Bài viết mới nhất — Trang ${currentPage} — ${siteName}`}
-  description={`Bài viết mới nhất trên ${siteName} — Trang ${currentPage}.`}
+  title={m.latestPagedTitle(currentPage, siteName)}
+  description={m.latestPagedDesc(currentPage, siteName)}
 >
   <PostListView
-    heading="Bài viết mới nhất"
+    heading={m.latestPosts}
     items={items}
-    emptyText="Chưa có bài viết nào được xuất bản."
+    emptyText={m.noPublishedPosts}
     currentPage={currentPage}
     totalPages={totalPages}
-    baseUrl="/"
-    pagePrefix="/page"
+    baseUrl={href('/')}
+    pagePrefix={href('/page')}
     categories={categories}
   />
 </Base>

@@ -1,11 +1,16 @@
 // Tiện ích trình bày (presentation) — không phụ thuộc Directus.
+import { DATE_LOCALE, DEFAULT_LOCALE, type Locale } from './locale';
 
-/** Định dạng ngày ISO sang chuỗi tiếng Việt; rỗng nếu null. */
-export function formatDate(iso: string | null): string {
+/** Định dạng ngày ISO theo ngôn ngữ (mặc định tiếng Việt); rỗng nếu null. */
+export function formatDate(iso: string | null, locale: Locale = DEFAULT_LOCALE): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('vi-VN', { year: 'numeric', month: 'long', day: 'numeric' });
+  return d.toLocaleDateString(DATE_LOCALE[locale], {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
 }
 
 /** Văn bản nhiều dòng (bio, mô tả) → các đoạn, tách ở dòng trống; bỏ đoạn rỗng. `null` → []. */

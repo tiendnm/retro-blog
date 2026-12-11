@@ -3,6 +3,7 @@
 import Base from '../../../../layouts/Base.astro';
 import PostListView from '../../../../components/PostListView.astro';
 import { getAllTagSlugs, getSiteSettings, getTagBySlug, listPostsByTag } from '../../../../lib/directus';
+import { i18nFor } from '../../../../lib/i18n';
 
 export async function getStaticPaths() {
   const slugs = await getAllTagSlugs();
@@ -26,20 +27,21 @@ export async function getStaticPaths() {
 const { siteName } = await getSiteSettings();
 const { slug } = Astro.params;
 const { items, currentPage, totalPages, tagName } = Astro.props;
+const { m, href } = i18nFor(Astro.url);
 ---
 
 <Base
   noindex
-  title={`#${tagName} — Trang ${currentPage} — ${siteName}`}
-  description={`Các bài viết gắn thẻ ${tagName} trên ${siteName} — Trang ${currentPage}.`}
+  title={m.tagPagedTitle(tagName, currentPage, siteName)}
+  description={m.tagPagedDesc(tagName, currentPage, siteName)}
 >
   <PostListView
-    heading={`Thẻ: #${tagName}`}
+    heading={m.tagHeading(tagName)}
     items={items}
-    emptyText="Chưa có bài viết nào gắn thẻ này."
+    emptyText={m.tagEmpty}
     currentPage={currentPage}
     totalPages={totalPages}
-    baseUrl={`/tag/${slug}`}
-    pagePrefix={`/tag/${slug}/page`}
+    baseUrl={href(`/tag/${slug}`)}
+    pagePrefix={href(`/tag/${slug}/page`)}
   />
 </Base>

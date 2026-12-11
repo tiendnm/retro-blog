@@ -2,6 +2,7 @@
 // Lựa chọn lưu ở localStorage ('retro-theme'); chưa chọn thì theo cài đặt sáng/tối của máy (prefers-color-scheme).
 // public/theme-init.js áp lại trước khi vẽ để không chớp màu.
 // DEFAULT_THEME là bộ màu ở :root của global.css → gỡ thuộc tính data-theme thay vì đặt giá trị.
+import { clientMessages, pageLocale } from '../i18n/client';
 
 export const THEMES = [
   { id: 'light', label: 'Sáng' },
@@ -53,9 +54,10 @@ function store(id: ThemeId): void {
 }
 
 function label(btn: HTMLButtonElement, current: ThemeId): void {
-  const next = current === 'dark' ? 'Sáng' : 'Tối';
-  btn.textContent = current === 'dark' ? '☀ Sáng' : '☾ Tối';
-  btn.setAttribute('aria-label', `Chuyển sang chế độ ${next.toLowerCase()}`);
+  const m = clientMessages(pageLocale());
+  const next = current === 'dark' ? m.themeLight : m.themeDark;
+  btn.textContent = current === 'dark' ? `☀ ${m.themeLight}` : `☾ ${m.themeDark}`;
+  btn.setAttribute('aria-label', m.themeSwitchTo(next));
   btn.setAttribute('aria-pressed', String(current === 'dark'));
 }
 

@@ -2,19 +2,21 @@
 // CategoryNav — thanh chuyên mục (Sprint 8, phương án D): chip kiểu "thẻ lệnh".
 // Chỉ nhận DTO CategoryRef; trang hiện tại đánh dấu aria-current.
 import type { CategoryRef } from '../lib/types';
+import { i18nFor } from '../lib/i18n';
 
 interface Props {
   categories: CategoryRef[];
   activeSlug?: string;
 }
 const { categories, activeSlug } = Astro.props;
+const { m, href } = i18nFor(Astro.url);
 ---
 
-<nav class="cat-nav" aria-label="Chuyên mục">
-  <a class="chip" href="/" aria-current={activeSlug ? undefined : 'page'}>Tất cả</a>
+<nav class="cat-nav" aria-label={m.categoriesLabel}>
+  <a class="chip" href={href('/')} aria-current={activeSlug ? undefined : 'page'}>{m.allCategories}</a>
   {
     categories.map((c) => (
-      <a class="chip" href={`/category/${c.slug}`} aria-current={c.slug === activeSlug ? 'page' : undefined}>
+      <a class="chip" href={href(`/category/${c.slug}`)} aria-current={c.slug === activeSlug ? 'page' : undefined}>
         {c.name}
       </a>
     ))

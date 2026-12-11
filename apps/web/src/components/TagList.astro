@@ -2,19 +2,21 @@
 // TagList — dãy thẻ của một bài (#tên → /tag/<slug>). Chỉ nhận DTO TagRef; không gọi Directus.
 // Không có thẻ → không render gì (không để lại nhãn/khung rỗng).
 import type { TagRef } from '../lib/types';
+import { i18nFor } from '../lib/i18n';
 
 interface Props {
   tags: TagRef[];
 }
 const { tags } = Astro.props;
+const { m, href } = i18nFor(Astro.url);
 ---
 
 {
   tags.length > 0 && (
-    <ul class="tag-list" aria-label="Thẻ">
+    <ul class="tag-list" aria-label={m.tagsLabel}>
       {tags.map((t) => (
         <li>
-          <a href={`/tag/${t.slug}`}>#{t.name}</a>
+          <a href={href(`/tag/${t.slug}`)}>#{t.name}</a>
         </li>
       ))}
     </ul>

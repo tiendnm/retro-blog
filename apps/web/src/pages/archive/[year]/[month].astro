@@ -5,6 +5,7 @@ import Base from '../../../layouts/Base.astro';
 import PostListView from '../../../components/PostListView.astro';
 import { getArchiveMonths, getSiteSettings, listPostsByMonth } from '../../../lib/directus';
 import { monthLabel, monthPath } from '../../../lib/archive';
+import { i18nFor } from '../../../lib/i18n';
 
 export async function getStaticPaths() {
   const months = await getArchiveMonths();
@@ -17,22 +18,23 @@ export async function getStaticPaths() {
 const { year, month } = Astro.props;
 const { siteName } = await getSiteSettings();
 const items = await listPostsByMonth(year, month);
-const label = monthLabel(year, month);
+const { locale, m, href } = i18nFor(Astro.url);
+const label = monthLabel(year, month, locale);
 ---
 
 <Base
   noindex
-  title={`${label} — Lưu trữ — ${siteName}`}
-  description={`Các bài viết đăng trong ${label.toLowerCase()} trên ${siteName}.`}
+  title={m.archiveMonthTitle(label, siteName)}
+  description={m.archiveMonthDesc(label, siteName)}
 >
-  <p class="meta"><a href="/archive">← Lưu trữ</a></p>
+  <p class="meta"><a href={href('/archive')}>{m.archiveBack}</a></p>
   <PostListView
     heading={label}
     items={items}
-    emptyText="Không có bài viết nào trong tháng này."
+    emptyText={m.archiveMonthEmpty}
     currentPage={1}
     totalPages={1}
-    baseUrl={monthPath(year, month)}
-    pagePrefix={`${monthPath(year, month)}/page`}
+    baseUrl={href(monthPath(year, month))}
+    pagePrefix={href(`${monthPath(year, month)}/page`)}
   />
 </Base>

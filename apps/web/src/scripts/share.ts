@@ -2,7 +2,9 @@
 // Thiết bị cảm ứng có Web Share API → mở bảng chia sẻ của hệ điều hành; còn lại → chép vào clipboard.
 // Tuân CSP (script-src 'self'): không inline.
 
-export {}; // module riêng: tránh trùng biến toàn cục (button/status) với script khác
+import { clientMessages, pageLocale } from '../i18n/client';
+
+const m = clientMessages(pageLocale());
 
 const button = document.querySelector<HTMLButtonElement>('[data-share]');
 const status = document.querySelector<HTMLElement>('[data-share-status]');
@@ -35,9 +37,9 @@ if (button) {
     }
     try {
       await navigator.clipboard.writeText(url);
-      say('Đã sao chép liên kết.');
+      say(m.copied);
     } catch {
-      say('Không sao chép được — hãy chép từ thanh địa chỉ.');
+      say(m.copyFailed);
     }
   });
 }

@@ -1,6 +1,8 @@
 // Lưu trữ theo tháng — hàm thuần (không gọi Directus). Tháng tính theo GIỜ VIỆT NAM (UTC+7, múi giờ của blog):
 // bài đăng 23:30 ngày 31/10 giờ VN (= 16:30 UTC cùng ngày) vẫn thuộc tháng 10; bài 01:00 ngày 1/11 giờ VN
 // (= 18:00 UTC ngày 31/10) phải thuộc tháng 11 dù UTC còn là tháng 10.
+import { DATE_LOCALE, DEFAULT_LOCALE, type Locale } from './locale';
+
 export interface ArchiveMonth {
   year: number;
   month: number; // 1–12
@@ -38,7 +40,15 @@ export function monthRange(year: number, month: number): { from: string; to: str
   return { from: new Date(from).toISOString(), to: new Date(to).toISOString() };
 }
 
-export const monthLabel = (year: number, month: number): string => `Tháng ${month}/${year}`;
+/** Nhãn tháng: "Tháng 3/2026" (vi) · "March 2026" (en). */
+export const monthLabel = (year: number, month: number, locale: Locale = DEFAULT_LOCALE): string =>
+  locale === 'en'
+    ? new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString(DATE_LOCALE.en, {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })
+    : `Tháng ${month}/${year}`;
 
 export const monthPath = (year: number, month: number): string =>
   `/archive/${year}/${String(month).padStart(2, '0')}`;

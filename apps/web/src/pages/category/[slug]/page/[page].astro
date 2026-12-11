@@ -3,6 +3,7 @@
 import Base from '../../../../layouts/Base.astro';
 import PostListView from '../../../../components/PostListView.astro';
 import { getAllCategorySlugs, getCategoryBySlug, getSiteSettings, listCategories, listPostsByCategory } from '../../../../lib/directus';
+import { i18nFor } from '../../../../lib/i18n';
 
 export async function getStaticPaths() {
   const slugs = await getAllCategorySlugs();
@@ -27,21 +28,22 @@ const { siteName } = await getSiteSettings();
 const categories = await listCategories();
 const { slug } = Astro.params;
 const { items, currentPage, totalPages, categoryName } = Astro.props;
+const { m, href } = i18nFor(Astro.url);
 ---
 
 <Base
   noindex
-  title={`${categoryName} — Trang ${currentPage} — ${siteName}`}
-  description={`Các bài viết thuộc chuyên mục ${categoryName} trên ${siteName} — Trang ${currentPage}.`}
+  title={m.categoryPagedTitle(categoryName, currentPage, siteName)}
+  description={m.categoryPagedDesc(categoryName, currentPage, siteName)}
 >
   <PostListView
-    heading={`Chuyên mục: ${categoryName}`}
+    heading={m.categoryHeading(categoryName)}
     items={items}
-    emptyText="Chưa có bài viết trong chuyên mục này."
+    emptyText={m.categoryEmpty}
     currentPage={currentPage}
     totalPages={totalPages}
-    baseUrl={`/category/${slug}`}
-    pagePrefix={`/category/${slug}/page`}
+    baseUrl={href(`/category/${slug}`)}
+    pagePrefix={href(`/category/${slug}/page`)}
     categories={categories}
     activeCategory={slug}
   />

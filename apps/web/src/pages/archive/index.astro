@@ -3,21 +3,23 @@
 import Base from '../../layouts/Base.astro';
 import { getArchiveMonths, getSiteSettings } from '../../lib/directus';
 import { monthLabel, monthPath } from '../../lib/archive';
+import { i18nFor } from '../../lib/i18n';
 
 const { siteName } = await getSiteSettings();
 const months = await getArchiveMonths();
 const years = [...new Set(months.map((m) => m.year))];
+const { locale, m: t, href } = i18nFor(Astro.url);
 ---
 
 <Base
   noindex
-  title={`Lưu trữ — ${siteName}`}
-  description={`Toàn bộ bài viết trên ${siteName}, sắp theo tháng.`}
+  title={t.archiveTitle(siteName)}
+  description={t.archiveDesc(siteName)}
 >
-  <h1>Lưu trữ</h1>
+  <h1>{t.archiveHeading}</h1>
   {
     months.length === 0 ? (
-      <p class="empty-state">Chưa có bài viết nào được xuất bản.</p>
+      <p class="empty-state">{t.noPublishedPosts}</p>
     ) : (
       years.map((year) => (
         <section class="archive-year" aria-labelledby={`y${year}`}>
@@ -27,8 +29,8 @@ const years = [...new Set(months.map((m) => m.year))];
               .filter((m) => m.year === year)
               .map((m) => (
                 <li class="archive-month">
-                  <a href={monthPath(m.year, m.month)}>{monthLabel(m.year, m.month)}</a>
-                  <span class="meta"> — {m.count} bài</span>
+                  <a href={href(monthPath(m.year, m.month))}>{monthLabel(m.year, m.month, locale)}</a>
+                  <span class="meta"> — {t.postCount(m.count)}</span>
                 </li>
               ))}
           </ul>

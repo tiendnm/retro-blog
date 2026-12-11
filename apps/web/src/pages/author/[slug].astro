@@ -11,6 +11,7 @@ import {
   getSiteSettings,
   listPostsByAuthor,
 } from '../../lib/directus';
+import { i18nFor } from '../../lib/i18n';
 
 export async function getStaticPaths() {
   const slugs = await getAllAuthorSlugs();
@@ -25,21 +26,22 @@ if (!author) throw new Error(`Không tìm thấy tác giả: ${slug}`);
 const { items, pageInfo } = await listPostsByAuthor(slug!, { page: 1 });
 const totalPages = Math.max(1, Math.ceil(pageInfo.total / pageInfo.pageSize));
 const bio = paragraphs(author.bio);
+const { m, href } = i18nFor(Astro.url);
 ---
 
 <Base
   noindex
   title={`${author.name} — ${siteName}`}
-  description={bio[0] ?? `Các bài viết của ${author.name} trên ${siteName}.`}
+  description={bio[0] ?? m.authorDesc(author.name, siteName)}
 >
   <PostListView
-    heading={`Tác giả: ${author.name}`}
+    heading={m.authorHeading(author.name)}
     items={items}
-    emptyText="Tác giả này chưa có bài viết nào."
+    emptyText={m.authorEmpty}
     currentPage={1}
     totalPages={totalPages}
-    baseUrl={`/author/${slug}`}
-    pagePrefix={`/author/${slug}/page`}
+    baseUrl={href(`/author/${slug}`)}
+    pagePrefix={href(`/author/${slug}/page`)}
   >
     <div slot="intro" class="author-intro">
       {
@@ -49,7 +51,7 @@ const bio = paragraphs(author.bio);
       }
       <div class="author-intro__bio">
         {bio.map((p) => <p>{p}</p>)}
-        <p class="meta">{pageInfo.total} bài viết</p>
+        <p class="meta">{m.authorPostCount(pageInfo.total)}</p>
       </div>
     </div>
   </PostListView>

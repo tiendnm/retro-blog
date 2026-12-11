@@ -3,27 +3,29 @@
 // Logo tách tên site "tiendnm - Retro Computing" thành phần chính (chữ pixel hổ phách) và phụ đề nhỏ;
 // tên không có dấu " - " thì cả tên là phần chính.
 import { getSiteSettings } from '../lib/directus';
+import { i18nFor } from '../lib/i18n';
 
 const { siteName } = await getSiteSettings();
+const { m, href } = i18nFor(Astro.url);
 const [mark, ...rest] = siteName.split(/\s+-\s+/);
 const sub = rest.join(' - ');
 ---
 
 <header class="site-header">
   <div class="site-header__inner">
-    <a class="brand" href="/" aria-label={siteName}>
+    <a class="brand" href={href('/')} aria-label={siteName}>
       <span class="brand__mark" aria-hidden="true">{mark.toUpperCase()}</span>
       {sub && <span class="brand__sub" aria-hidden="true">{sub.toLowerCase()}<span class="brand__cursor">_</span></span>}
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
-      <span aria-hidden="true">☰</span> Menu
+      <span aria-hidden="true">☰</span> {m.navMenu}
     </button>
-    <nav class="site-nav" id="site-nav" aria-label="Điều hướng chính">
-      <a href="/">Trang chủ</a>
-      <a href="/categories">Chuyên mục</a>
-      <a href="/archive">Lưu trữ</a>
-      <a href="/search">Tìm kiếm</a>
-      <button class="theme-toggle" type="button" hidden>Tối</button>
+    <nav class="site-nav" id="site-nav" aria-label={m.navLabel}>
+      <a href={href('/')}>{m.navHome}</a>
+      <a href={href('/categories')}>{m.navCategories}</a>
+      <a href={href('/archive')}>{m.navArchive}</a>
+      <a href={href('/search')}>{m.navSearch}</a>
+      <button class="theme-toggle" type="button" hidden>{m.themeDark}</button>
     </nav>
   </div>
 </header>
