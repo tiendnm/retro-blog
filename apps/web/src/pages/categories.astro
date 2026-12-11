@@ -1,29 +1,27 @@
 ---
-// Trang CHUYÊN MỤC (tổng hợp) — mọi chuyên mục kèm mô tả và số bài, để độc giả khám phá nội dung theo chủ đề.
-// Route tĩnh; chỉ dùng thin client → DTO.
+// Trang /categories: mọi chuyên mục kèm mô tả và số bài.
+// Dùng chung cho /en (ADR-0018): bản tiếng Anh ở src/pages/en/… import trang này; ngôn ngữ lấy từ URL.
 import Base from '../layouts/Base.astro';
 import { getSiteSettings, listCategoryInfos } from '../lib/directus';
+import { i18nFor } from '../lib/i18n';
 
-const { siteName } = await getSiteSettings();
-const categories = await listCategoryInfos();
+const { locale, m, href } = i18nFor(Astro.url);
+const { siteName } = await getSiteSettings(locale);
+const categories = await listCategoryInfos(locale);
 ---
 
-<Base
-  noindex
-  title={`Chuyên mục — ${siteName}`}
-  description={`Các chuyên mục của ${siteName}.`}
->
-  <h1>Chuyên mục</h1>
+<Base noindex title={m.categoriesTitle(siteName)} description={m.categoriesDesc(siteName)}>
+  <h1>{m.navCategories}</h1>
   {
     categories.length === 0 ? (
-      <p class="empty-state">Chưa có chuyên mục nào.</p>
+      <p class="empty-state">{m.noCategories}</p>
     ) : (
       <ul class="category-list">
         {categories.map((c) => (
           <li class="category-item">
-            <h2><a href={`/category/${c.slug}`}>{c.name}</a></h2>
+            <h2><a href={href(`/category/${c.slug}`)}>{c.name}</a></h2>
             {c.description && <p>{c.description}</p>}
-            <p class="meta">{c.count > 0 ? `${c.count} bài` : 'Chưa có bài'}</p>
+            <p class="meta">{c.count > 0 ? m.postCount(c.count) : m.noPostsYet}</p>
           </li>
         ))}
       </ul>

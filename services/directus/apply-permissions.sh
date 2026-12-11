@@ -93,7 +93,10 @@ fi
 # posts.date_updated: ngày sửa gần nhất (hệ thống tự đặt) → <lastmod> sitemap + dateModified JSON-LD; không nhạy cảm.
 # posts.previous_slugs: slug cũ của bài, để dựng trang chuyển hướng /posts/<slug-cũ> (đã nằm trong URL công khai cũ → không nhạy cảm).
 # directus_files.width/height: kích thước ảnh (metadata không nhạy cảm) để điền width/height cho ảnh chèn bằng preset `editor`.
-for spec in "authors:bio" "categories:description" "posts:previous_slugs" "posts:date_updated" "directus_files:width" "directus_files:height"; do
+# Song ngữ (ADR-0018): ngôn ngữ của bài/trang, liên kết bản dịch → bản gốc, tên/mô tả tiếng Anh — đều để hiển thị công khai ở /en.
+for spec in "authors:bio" "categories:description" "posts:previous_slugs" "posts:date_updated" "directus_files:width" "directus_files:height" \
+  "posts:language" "posts:translation_of" "pages:language" "pages:translation_of" \
+  "categories:name_en" "categories:description_en" "tags:name_en" "site_settings:description_en" "site_settings:footer_text_en"; do
   COL="${spec%%:*}"; FLD="${spec#*:}"
   PERM=$(api GET "/permissions?filter[policy][_eq]=$PUB&filter[collection][_eq]=$COL&fields=id,fields" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const f=process.argv[1];const r=JSON.parse(d).data[0];if(r&&!r.fields.includes(f))process.stdout.write(r.id+' '+JSON.stringify([...r.fields,f]))}catch(e){}})" "$FLD")
   if [ -n "$PERM" ]; then

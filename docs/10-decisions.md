@@ -40,6 +40,7 @@ Tạo ADR khi quyết định: khó đảo ngược, ảnh hưởng nhiều ph�
 | [0015](./adr/0015-cloudflare-tunnel-ingress.md) | **Cloudflare Tunnel** làm đường vào cho server tại nhà (bổ sung ADR-0007) | Edge / Ingress | P4,P5,P6 | **Accepted** |
 | [0016](./adr/0016-rebuild-receiver-in-web-container.md) | **Webhook rebuild trong container `web`** (thay một phần ADR-0008) | Build / Ops | P4,P5,P6 | **Accepted** |
 | [0017](./adr/0017-ops-services-in-compose.md) | **Backup + healthcheck trong compose** (service `ops`), user triển khai | Ops | P4,P5,P6 | **Accepted** |
+| [0018](./adr/0018-multilingual-vi-en.md) | **Song ngữ Việt–Anh**: tiếng Anh dưới `/en`, bản dịch là bài riêng (`language` + `translation_of`) | Content/Site | P2,P3,P6,P9 | **Accepted** |
 
 > ℹ️ ADR 0002–0005 được ratify ở Sprint 0 close-out (2026-07-21). ADR-0001 (process) vẫn Proposed — có thể ratify ở đầu Sprint 1. ADR-0006 ratify Sprint 2 Phase 0. **ADR-0007/0008 ratify Sprint 6 Phase 0 (2026-07-23, Product chốt).**
 

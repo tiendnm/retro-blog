@@ -171,7 +171,7 @@ describe('thin client: listSearchDocs', () => {
     ]);
     const url = String(f.mock.calls[0][0]);
     expect(url).toContain(
-      'fields=title,slug,excerpt,body,published_at,category.name,tags.tags_id.name',
+      'filter[language][_eq]=vi&fields=title,slug,excerpt,body,published_at,category.name,',
     );
     expect(url).not.toContain('fields=*');
   });

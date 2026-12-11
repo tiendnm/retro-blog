@@ -2,10 +2,12 @@
 // Footer site: thanh đen tràn mép, 3 cột (giới thiệu · chuyên mục · liên kết) + dòng bản quyền. Năm lấy lúc build (SSG).
 import { getSiteSettings, listCategoryInfos, listPageLinks } from '../lib/directus';
 import { CONTENT_LICENSE } from '../lib/license';
+import { i18nFor } from '../lib/i18n';
 
-const { siteName, description, footerText } = await getSiteSettings();
-const pages = await listPageLinks();
-const categories = (await listCategoryInfos()).filter((c) => c.count > 0);
+const { locale, m, href } = i18nFor(Astro.url);
+const { siteName, description, footerText } = await getSiteSettings(locale);
+const pages = await listPageLinks(locale);
+const categories = (await listCategoryInfos(locale)).filter((c) => c.count > 0);
 const [mark] = siteName.split(/\s+-\s+/);
 ---
 
@@ -17,37 +19,37 @@ const [mark] = siteName.split(/\s+-\s+/);
     </div>
     {
       categories.length > 0 && (
-        <nav class="site-footer__col" aria-label="Chuyên mục (chân trang)">
-          <h2>Chuyên mục</h2>
+        <nav class="site-footer__col" aria-label={m.footerCategoriesLabel}>
+          <h2>{m.footerCategories}</h2>
           <ul>
             {categories.map((c) => (
               <li>
-                <a href={`/category/${c.slug}`}>{c.name}</a>
+                <a href={href(`/category/${c.slug}`)}>{c.name}</a>
               </li>
             ))}
           </ul>
         </nav>
       )
     }
-    <nav class="site-footer__col" aria-label="Liên kết (chân trang)">
-      <h2>Liên kết</h2>
+    <nav class="site-footer__col" aria-label={m.footerLinksLabel}>
+      <h2>{m.footerLinks}</h2>
       <ul>
         {pages.map((p) => (
           <li>
-            <a href={`/${p.slug}`}>{p.title}</a>
+            <a href={href(`/${p.slug}`)}>{p.title}</a>
           </li>
         ))}
-        <li><a href="/archive">Lưu trữ</a></li>
-        <li><a href="/rss.xml">RSS</a></li>
+        <li><a href={href('/archive')}>{m.footerArchive}</a></li>
+        <li><a href={href('/rss.xml')}>RSS</a></li>
       </ul>
     </nav>
     <p class="site-footer__copy">{footerText}</p>
     <p class="site-footer__license">
-      Bài viết và ảnh trên blog theo giấy phép{' '}
+      {m.licenseBefore}{' '}
       <a class="site-footer__license-link" rel="license" href={CONTENT_LICENSE.humanUrl}>
         {CONTENT_LICENSE.name}
       </a>
-      : cứ chia sẻ, nhớ ghi nguồn kèm link bài gốc, không dùng vào mục đích thương mại.
+      {m.licenseAfter}
     </p>
   </div>
 </footer>

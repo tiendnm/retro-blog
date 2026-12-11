@@ -5,6 +5,7 @@
 // - Cửa sổ rút gọn với "…" (ellipsis) → quy mô lớn (50+ trang) vẫn nhảy được đầu/cuối.
 // - <nav aria-label> + rel=prev/next. Chỉ render khi có >1 trang.
 import { pageCells } from '../lib/pagination';
+import { i18nFor } from '../lib/i18n';
 
 interface Props {
   currentPage: number;
@@ -18,17 +19,18 @@ const hasPrev = currentPage > 1;
 const hasNext = currentPage < totalPages;
 
 const cells = pageCells(currentPage, totalPages);
+const { m } = i18nFor(Astro.url);
 ---
 
 {
   totalPages > 1 && (
-    <nav class="pagination" aria-label="Phân trang">
+    <nav class="pagination" aria-label={m.paginationLabel}>
       {hasPrev ? (
         <a class="pagination__link" rel="prev" href={pageUrl(currentPage - 1)}>
-          ← Trước
+          {m.prevPage}
         </a>
       ) : (
-        <span class="pagination__link pagination__link--disabled" aria-disabled="true">← Trước</span>
+        <span class="pagination__link pagination__link--disabled" aria-disabled="true">{m.prevPage}</span>
       )}
 
       <span class="pagination__pages">
@@ -40,7 +42,7 @@ const cells = pageCells(currentPage, totalPages);
               {c}
             </span>
           ) : (
-            <a class="pagination__page" href={pageUrl(c)} aria-label={`Trang ${c}`}>
+            <a class="pagination__page" href={pageUrl(c)} aria-label={m.pageN(c)}>
               {c}
             </a>
           ),
@@ -49,10 +51,10 @@ const cells = pageCells(currentPage, totalPages);
 
       {hasNext ? (
         <a class="pagination__link" rel="next" href={pageUrl(currentPage + 1)}>
-          Sau →
+          {m.nextPage}
         </a>
       ) : (
-        <span class="pagination__link pagination__link--disabled" aria-disabled="true">Sau →</span>
+        <span class="pagination__link pagination__link--disabled" aria-disabled="true">{m.nextPage}</span>
       )}
     </nav>
   )

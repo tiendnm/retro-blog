@@ -1,47 +1,41 @@
 ---
-// Trang CHUYÊN MỤC — TRANG 2+ (SSG). getStaticPaths dùng listPostsByCategory sẵn có.
+// Trang CHUYÊN MỤC — TRANG 2+ (SSG).
+// Dùng chung cho /en (ADR-0018): bản tiếng Anh ở src/pages/en/… import trang này; ngôn ngữ lấy từ URL.
 import Base from '../../../../layouts/Base.astro';
 import PostListView from '../../../../components/PostListView.astro';
-import { getAllCategorySlugs, getCategoryBySlug, getSiteSettings, listCategories, listPostsByCategory } from '../../../../lib/directus';
+import { getSiteSettings, listCategories } from '../../../../lib/directus';
+import { i18nFor } from '../../../../lib/i18n';
+import { categoryPagePaths } from '../../../../lib/static-paths';
+import type { PostSummary } from '../../../../lib/types';
 
-export async function getStaticPaths() {
-  const slugs = await getAllCategorySlugs();
-  const paths = [];
-  for (const slug of slugs) {
-    const { pageInfo } = await listPostsByCategory(slug, { page: 1 });
-    const totalPages = Math.max(1, Math.ceil(pageInfo.total / pageInfo.pageSize));
-    if (totalPages < 2) continue;
-    const category = await getCategoryBySlug(slug);
-    for (let p = 2; p <= totalPages; p++) {
-      const { items } = await listPostsByCategory(slug, { page: p });
-      paths.push({
-        params: { slug, page: String(p) },
-        props: { items, currentPage: p, totalPages, categoryName: category?.name ?? slug },
-      });
-    }
-  }
-  return paths;
+export const getStaticPaths = () => categoryPagePaths('vi');
+
+interface Props {
+  items: PostSummary[];
+  currentPage: number;
+  totalPages: number;
+  categoryName: string;
 }
-
-const { siteName } = await getSiteSettings();
-const categories = await listCategories();
 const { slug } = Astro.params;
 const { items, currentPage, totalPages, categoryName } = Astro.props;
+const { locale, m, href } = i18nFor(Astro.url);
+const { siteName } = await getSiteSettings(locale);
+const categories = await listCategories(locale);
 ---
 
 <Base
   noindex
-  title={`${categoryName} — Trang ${currentPage} — ${siteName}`}
-  description={`Các bài viết thuộc chuyên mục ${categoryName} trên ${siteName} — Trang ${currentPage}.`}
+  title={m.categoryPagedTitle(categoryName, currentPage, siteName)}
+  description={m.categoryPagedDesc(categoryName, currentPage, siteName)}
 >
   <PostListView
-    heading={`Chuyên mục: ${categoryName}`}
+    heading={m.categoryHeading(categoryName)}
     items={items}
-    emptyText="Chưa có bài viết trong chuyên mục này."
+    emptyText={m.categoryEmpty}
     currentPage={currentPage}
     totalPages={totalPages}
-    baseUrl={`/category/${slug}`}
-    pagePrefix={`/category/${slug}/page`}
+    baseUrl={href(`/category/${slug}`)}
+    pagePrefix={href(`/category/${slug}/page`)}
     categories={categories}
     activeCategory={slug}
   />

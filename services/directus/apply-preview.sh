@@ -48,14 +48,14 @@ for id in $(api GET "/permissions?filter[policy][_eq]=$POL&fields=id&limit=-1" |
   api DELETE "/permissions/$id" >/dev/null
 done
 perm() { api POST /permissions "{\"policy\":\"$POL\",\"collection\":\"$1\",\"action\":\"read\",\"fields\":$2,\"permissions\":{}}" >/dev/null; }
-perm posts '["id","title","slug","previous_slugs","excerpt","body","published_at","author","category","cover","tags"]'
+perm posts '["id","title","slug","previous_slugs","excerpt","body","published_at","author","category","cover","tags","language","translation_of"]'
 perm authors '["id","name","slug","bio","avatar"]'
-perm categories '["id","name","slug","description"]'
-perm tags '["id","name","slug"]'
+perm categories '["id","name","slug","description","name_en","description_en"]'
+perm tags '["id","name","slug","name_en"]'
 perm posts_tags '["id","posts_id","tags_id"]'
 perm directus_files '["id","alt","width","height"]'
-perm pages '["id","title","slug","body","description","sort","date_updated"]'
-perm site_settings '["site_name","description","footer_text","default_og_image"]'
+perm pages '["id","title","slug","body","description","sort","date_updated","language","translation_of"]'
+perm site_settings '["site_name","description","footer_text","default_og_image","description_en","footer_text_en"]'
 echo "-> Preview permissions: chỉ read, $(api GET "/permissions?filter[policy][_eq]=$POL&aggregate[count]=id" | val count id) collection"
 
 # ---- User mang static token ----

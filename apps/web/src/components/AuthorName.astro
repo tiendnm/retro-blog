@@ -2,11 +2,13 @@
 // AuthorName — tên tác giả, là link tới /author/<slug> khi có slug (tác giả trong bài đã xuất bản luôn có trang).
 // Chỉ nhận DTO AuthorSummary; không gọi Directus.
 import type { AuthorSummary } from '../lib/types';
+import { i18nFor } from '../lib/i18n';
 
 interface Props {
   author: AuthorSummary;
 }
 const { author } = Astro.props;
+const { href } = i18nFor(Astro.url);
 ---
 
-{author.slug ? <a href={`/author/${author.slug}`}>{author.name}</a> : author.name}
+{author.slug ? <a href={href(`/author/${author.slug}`)}>{author.name}</a> : author.name}

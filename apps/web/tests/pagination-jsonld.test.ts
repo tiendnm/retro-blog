@@ -57,6 +57,8 @@ describe('pageCells (cửa sổ phân trang)', () => {
 
 const post: PostDetail = {
   id: 'p1',
+  language: 'vi',
+  translation: null,
   title: 'Máy Apple II',
   slug: 'may-apple-ii',
   excerpt: 'Tóm tắt',
@@ -83,6 +85,7 @@ describe('buildPostJsonLd', () => {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
       headline: 'Máy Apple II',
+      inLanguage: 'vi',
       description: 'Tóm tắt',
       datePublished: '2026-10-01T00:00:00.000Z',
       dateModified: '2026-10-01T00:00:00.000Z',

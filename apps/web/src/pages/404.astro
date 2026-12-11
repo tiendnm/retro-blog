@@ -3,17 +3,19 @@
 // server. Tĩnh, không gọi Directus. Astro sinh /404.html; Caddy trỏ về trang này.
 import Base from '../layouts/Base.astro';
 import { getSiteSettings } from '../lib/directus';
+import { i18nFor } from '../lib/i18n';
 
-const { siteName } = await getSiteSettings();
+const { locale, m, href } = i18nFor(Astro.url);
+const { siteName } = await getSiteSettings(locale);
 ---
 
-<Base title={`404 — Không tìm thấy — ${siteName}`} description="Trang bạn tìm không tồn tại.">
+<Base title={m.notFoundTitle(siteName)} description={m.notFoundDesc}>
   <section class="notfound">
     <p class="notfound__code" aria-hidden="true">404</p>
-    <h1>Không tìm thấy trang</h1>
+    <h1>{m.notFoundHeading}</h1>
     <p class="notfound__msg">
-      Liên kết có thể đã cũ, bị gõ sai, hoặc bài viết chưa được xuất bản.
+      {m.notFoundMsg}
     </p>
-    <p><a href="/">← Về trang chủ</a></p>
+    <p><a href={href('/')}>{m.backHome}</a></p>
   </section>
 </Base>

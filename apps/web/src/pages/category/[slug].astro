@@ -1,42 +1,47 @@
 ---
 // Trang CHUYÊN MỤC — TRANG 1 (page 2+ ở /category/[slug]/page/[page]). Route tĩnh.
 // Chỉ dùng thin client → DTO; KHÔNG gọi Directus trực tiếp.
+// Dùng chung cho /en (ADR-0018): bản tiếng Anh ở src/pages/en/… import trang này; ngôn ngữ lấy từ URL.
 import Base from '../../layouts/Base.astro';
 import PostListView from '../../components/PostListView.astro';
-import { getAllCategorySlugs, getCategoryBySlug, getSiteSettings, listCategories, listCategoryInfos, listPostsByCategory } from '../../lib/directus';
+import { getCategoryBySlug, getSiteSettings, listCategories, listCategoryInfos, listPostsByCategory } from '../../lib/directus';
 import { paragraphs } from '../../lib/format';
+import { i18nFor } from '../../lib/i18n';
 import { isCategoryIndexable } from '../../lib/indexing';
+import { categoryPaths } from '../../lib/static-paths';
 
-export async function getStaticPaths() {
-  const slugs = await getAllCategorySlugs();
-  return slugs.map((slug) => ({ params: { slug } }));
-}
+export const getStaticPaths = () => categoryPaths('vi');
+
+// Không có props (dữ liệu lấy theo slug); khai báo để bản /en dùng lại trang này như component.
+type Props = Record<string, never>;
 
 const { slug } = Astro.params;
-const { siteName } = await getSiteSettings();
-const categories = await listCategories();
-const category = await getCategoryBySlug(slug!);
+const { locale, m, href } = i18nFor(Astro.url);
+const { siteName } = await getSiteSettings(locale);
+const categories = await listCategories(locale);
+const category = await getCategoryBySlug(slug!, locale);
 if (!category) throw new Error(`Không tìm thấy chuyên mục: ${slug}`);
 
-const info = (await listCategoryInfos()).find((c) => c.slug === slug);
+const info = (await listCategoryInfos(locale)).find((c) => c.slug === slug);
 const intro = paragraphs(info?.description);
-const { items, pageInfo } = await listPostsByCategory(slug!, { page: 1 });
+const { items, pageInfo } = await listPostsByCategory(slug!, { page: 1, locale });
 const totalPages = Math.max(1, Math.ceil(pageInfo.total / pageInfo.pageSize));
 ---
 
 <Base
   noindex={!isCategoryIndexable(pageInfo.total)}
   title={`${category.name} — ${siteName}`}
-  description={`Các bài viết thuộc chuyên mục ${category.name} trên ${siteName}.`}
+  description={m.categoryDesc(category.name, siteName)}
+  alternates={{ vi: `/category/${slug}`, en: `/en/category/${slug}` }}
 >
   <PostListView
-    heading={`Chuyên mục: ${category.name}`}
+    heading={m.categoryHeading(category.name)}
     items={items}
-    emptyText="Chưa có bài viết trong chuyên mục này."
+    emptyText={m.categoryEmpty}
     currentPage={1}
     totalPages={totalPages}
-    baseUrl={`/category/${slug}`}
-    pagePrefix={`/category/${slug}/page`}
+    baseUrl={href(`/category/${slug}`)}
+    pagePrefix={href(`/category/${slug}/page`)}
     categories={categories}
     activeCategory={slug}
   >

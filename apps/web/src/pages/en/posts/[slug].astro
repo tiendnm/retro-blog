@@ -1,0 +1,9 @@
+---
+// Bản tiếng Anh (ADR-0018): dùng lại trang tiếng Việt; ngôn ngữ suy ra từ tiền tố /en của URL.
+import Page from '../../posts/[slug].astro';
+import { postPaths } from '../../../lib/static-paths';
+
+export const getStaticPaths = () => postPaths('en');
+---
+
+<Page {...Astro.props} />

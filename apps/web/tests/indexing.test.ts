@@ -7,6 +7,7 @@ import type { PostSummary } from '../src/lib/types';
 const post = (slug: string, cat: string | null, tags: string[] = []): PostSummary => ({
   id: slug,
   title: slug,
+  language: 'vi',
   slug,
   excerpt: null,
   cover: null,

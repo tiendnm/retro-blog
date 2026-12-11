@@ -43,11 +43,22 @@ export interface TagRef {
   slug: string;
 }
 
+/** Ngôn ngữ nội dung (ADR-0018). */
+export type ContentLanguage = 'vi' | 'en';
+
+/** Bản dịch tương ứng của một bài (bản kia đã xuất bản): ngôn ngữ + slug để dựng hreflang / nút chuyển ngôn ngữ. */
+export interface PostTranslation {
+  language: ContentLanguage;
+  slug: string;
+}
+
 /** PostSummary — 03d §3.1 (trang danh sách). */
 export interface PostSummary {
   id: string;
   title: string;
   slug: string;
+  /** Ngôn ngữ của bài (ADR-0018). */
+  language: ContentLanguage;
   excerpt: string | null;
   cover: MediaRef | null;
   publishedAt: string | null;
@@ -63,6 +74,10 @@ export interface PostDetail {
   id: string;
   title: string;
   slug: string;
+  /** Ngôn ngữ của bài (ADR-0018). */
+  language: ContentLanguage;
+  /** Bản dịch đã xuất bản (bài gốc ↔ bản tiếng Anh); `null` nếu chưa có. */
+  translation: PostTranslation | null;
   excerpt: string | null;
   body: string | null;
   publishedAt: string | null;

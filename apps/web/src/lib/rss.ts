@@ -4,11 +4,15 @@
 import { CONTENT_LICENSE } from './license';
 import type { PostDetail } from './types';
 
+import { DEFAULT_LOCALE, HTML_LANG, type Locale, localizePath } from './locale';
+
 export interface FeedSite {
   /** Gốc site, không có "/" cuối (vd https://retro.tiendnm.com). */
   base: string;
   name: string;
   description: string;
+  /** Ngôn ngữ của feed (ADR-0018); mặc định tiếng Việt (/rss.xml). */
+  locale?: Locale;
 }
 
 export const xmlEscape = (s: string): string =>
@@ -30,7 +34,7 @@ export function absolutizeUrls(html: string, base: string): string {
 const rfc822 = (iso: string): string => new Date(iso).toUTCString();
 
 function itemXml(post: PostDetail, site: FeedSite): string {
-  const link = `${site.base}/posts/${post.slug}`;
+  const link = `${site.base}${localizePath(`/posts/${post.slug}`, site.locale ?? DEFAULT_LOCALE)}`;
   const parts = [
     `<title>${xmlEscape(post.title)}</title>`,
     `<link>${xmlEscape(link)}</link>`,
@@ -49,15 +53,21 @@ function itemXml(post: PostDetail, site: FeedSite): string {
 /** `posts` đã sắp mới nhất trước. Bài không có publishedAt vẫn vào feed nhưng không có pubDate. */
 export function buildRss(site: FeedSite, posts: PostDetail[]): string {
   const newest = posts.find((p) => p.publishedAt)?.publishedAt;
+  const locale = site.locale ?? DEFAULT_LOCALE;
+  const home = localizePath('/', locale);
+  const copyright =
+    locale === 'en'
+      ? `Content licensed under ${CONTENT_LICENSE.name} — ${CONTENT_LICENSE.url}`
+      : `Nội dung theo giấy phép ${CONTENT_LICENSE.name} — ${CONTENT_LICENSE.url}`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>${xmlEscape(site.name)}</title>
-    <link>${xmlEscape(site.base)}/</link>
+    <link>${xmlEscape(site.base)}${home === '/' ? '/' : `${home}/`}</link>
     <description>${xmlEscape(site.description)}</description>
-    <language>vi</language>
-    <copyright>${xmlEscape(`Nội dung theo giấy phép ${CONTENT_LICENSE.name} — ${CONTENT_LICENSE.url}`)}</copyright>
-    <atom:link href="${xmlEscape(site.base)}/rss.xml" rel="self" type="application/rss+xml" />${newest ? `\n    <lastBuildDate>${rfc822(newest)}</lastBuildDate>` : ''}
+    <language>${HTML_LANG[locale]}</language>
+    <copyright>${xmlEscape(copyright)}</copyright>
+    <atom:link href="${xmlEscape(site.base)}${localizePath('/rss.xml', locale)}" rel="self" type="application/rss+xml" />${newest ? `\n    <lastBuildDate>${rfc822(newest)}</lastBuildDate>` : ''}
 ${posts.map((p) => itemXml(p, site)).join('\n')}
   </channel>
 </rss>

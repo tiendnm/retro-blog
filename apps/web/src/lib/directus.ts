@@ -23,6 +23,7 @@ import type {
   PostDetail,
   PostListResult,
   PostSummary,
+  PostTranslation,
   SiteSettings,
   TagRef,
 } from './types';
@@ -34,6 +35,7 @@ import {
   optimizeBodyImages,
   rewriteAssetUrls,
 } from './rewrite-assets';
+import { DEFAULT_LOCALE, type Locale, isLocale } from './locale';
 import type { SearchDoc } from './search-index';
 import { sanitizeBody } from './sanitize-body';
 import { FULL_WIDTH, watermarkUrl } from './watermark';
@@ -66,12 +68,17 @@ const MAX_PAGE_SIZE = 50;
 
 // Field allowlist gửi lên Directus — TẬP CON của Public permission (05-cms §2).
 const SUMMARY_FIELDS =
-  'id,title,slug,excerpt,published_at,author.name,author.slug,' +
-  'category.name,category.slug,cover.id,cover.alt,tags.tags_id.name,tags.tags_id.slug';
+  'id,title,slug,language,excerpt,published_at,author.name,author.slug,' +
+  'category.name,category.name_en,category.slug,cover.id,cover.alt,' +
+  'tags.tags_id.name,tags.tags_id.name_en,tags.tags_id.slug';
 const DETAIL_FIELDS =
-  'id,title,slug,excerpt,body,published_at,date_updated,' +
+  'id,title,slug,language,translation_of,excerpt,body,published_at,date_updated,' +
   'author.name,author.slug,author.avatar.id,author.avatar.alt,' +
-  'category.name,category.slug,cover.id,cover.alt,tags.tags_id.name,tags.tags_id.slug';
+  'category.name,category.name_en,category.slug,cover.id,cover.alt,' +
+  'tags.tags_id.name,tags.tags_id.name_en,tags.tags_id.slug';
+
+/** Bộ lọc ngôn ngữ cho query `posts`/`pages` (ADR-0018). Bài cũ có `language = 'vi'` (giá trị mặc định của trường). */
+const langFilter = (locale: Locale) => `filter[language][_eq]=${locale}`;
 
 // ---- Hình dạng thô từ Directus (nội bộ module — KHÔNG rò ra UI) ----
 interface RawFile {
@@ -86,14 +93,19 @@ interface RawAuthor {
 }
 interface RawCategory {
   name?: string | null;
+  /** Tên tiếng Anh (ADR-0018); trống → dùng `name`. */
+  name_en?: string | null;
   slug?: string | null;
   description?: string | null;
+  description_en?: string | null;
 }
 interface RawPost {
   tags?: { tags_id?: RawCategory | null }[] | null;
   id: string;
   title: string;
   slug: string;
+  language?: string | null;
+  translation_of?: string | null;
   excerpt?: string | null;
   body?: string | null;
   published_at?: string | null;
@@ -171,25 +183,43 @@ function toAuthorSummary(a?: RawAuthor | null): AuthorSummary {
 function toAuthorDetail(a?: RawAuthor | null): AuthorDetail {
   return { ...toAuthorSummary(a), avatar: toMedia(a?.avatar) };
 }
-function toCategory(c?: RawCategory | null): CategoryRef | null {
+/** Chuyên mục/thẻ → DTO; bản tiếng Anh dùng `name_en` nếu có, không thì tên gốc. */
+function toCategory(c?: RawCategory | null, locale: Locale = DEFAULT_LOCALE): CategoryRef | null {
   if (!c?.slug) return null;
-  return { name: c.name ?? '', slug: c.slug };
+  const name = (locale === 'en' && c.name_en?.trim()) || c.name || '';
+  return { name, slug: c.slug };
 }
+/** Mô tả chuyên mục theo ngôn ngữ; bản tiếng Anh trống → mô tả gốc. */
+function categoryDescription(c: RawCategory, locale: Locale): string | null {
+  return (locale === 'en' && c.description_en?.trim()) || c.description?.trim() || null;
+}
+/** Directus sắp theo tên tiếng Việt; bản tiếng Anh sắp lại theo tên đã dịch. Tiếng Việt giữ nguyên thứ tự của Directus. */
+function sortByLocalizedName<T extends { name: string }>(list: T[], locale: Locale): T[] {
+  return locale === DEFAULT_LOCALE
+    ? list
+    : [...list].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+}
+/** Ngôn ngữ của bài/trang; giá trị lạ hoặc thiếu (Directus cũ chưa có trường) → tiếng Việt. */
+const toLocale = (v: unknown): Locale => (isLocale(v) ? v : DEFAULT_LOCALE);
 /** M2M posts_tags → TagRef[]; bỏ dòng nối mà tag không đọc được (Public chỉ thấy tag của bài đã xuất bản). */
-function toTags(p: RawPost): TagRef[] {
-  return (p.tags ?? []).map((t) => toCategory(t.tags_id)).filter((t): t is TagRef => t !== null);
+function toTags(p: RawPost, locale: Locale): TagRef[] {
+  return (p.tags ?? [])
+    .map((t) => toCategory(t.tags_id, locale))
+    .filter((t): t is TagRef => t !== null);
 }
 function toSummary(p: RawPost): PostSummary {
+  const language = toLocale(p.language);
   return {
     id: p.id,
     title: p.title,
     slug: p.slug,
+    language,
     excerpt: p.excerpt ?? null,
     cover: toMedia(p.cover),
     publishedAt: p.published_at ?? null,
     author: toAuthorSummary(p.author),
-    category: toCategory(p.category),
-    tags: toTags(p),
+    category: toCategory(p.category, language),
+    tags: toTags(p, language),
   };
 }
 // ---- Site settings (singleton) — ADR-0012 ----
@@ -197,46 +227,66 @@ interface RawSiteSettings {
   site_name?: string | null;
   description?: string | null;
   footer_text?: string | null;
+  description_en?: string | null;
+  footer_text_en?: string | null;
   default_og_image?: RawFile | null;
 }
 const DEFAULT_SITE_NAME = 'Retro Blog';
 const DEFAULT_DESCRIPTION =
   'Phần cứng, phần mềm, lập trình và những câu chuyện của máy tính thế hệ trước — build log, thử nghiệm và kiến thức nền tảng.';
+const DEFAULT_DESCRIPTION_EN =
+  'Hardware, software, programming and stories from computers of a bygone era — build logs, experiments and fundamentals.';
 
 /** Map + áp fallback: CMS chưa cấu hình / field trống → giá trị mặc định (không đổi hành vi cũ). */
 function toSiteSettings(
   raw: RawSiteSettings | null | undefined,
   year = new Date().getFullYear(),
+  locale: Locale = DEFAULT_LOCALE,
 ): SiteSettings {
   const siteName = raw?.site_name?.trim() || DEFAULT_SITE_NAME;
+  // Bản tiếng Anh: dùng trường *_en; trống → chữ mặc định tiếng Anh (không lẫn câu tiếng Việt vào trang /en).
   const footer =
-    raw?.footer_text?.trim() || `© {year} ${siteName} — nhật ký của những chiếc máy tính một thời.`;
+    locale === 'en'
+      ? raw?.footer_text_en?.trim() ||
+        `© {year} ${siteName} — a logbook of computers from another era.`
+      : raw?.footer_text?.trim() ||
+        `© {year} ${siteName} — nhật ký của những chiếc máy tính một thời.`;
+  const description =
+    locale === 'en'
+      ? raw?.description_en?.trim() || DEFAULT_DESCRIPTION_EN
+      : raw?.description?.trim() || DEFAULT_DESCRIPTION;
   return {
     siteName,
-    description: raw?.description?.trim() || DEFAULT_DESCRIPTION,
+    description,
     footerText: footer.replaceAll('{year}', String(year)),
     defaultOgImage: toMedia(raw?.default_og_image),
   };
 }
 
-let siteSettingsCache: Promise<SiteSettings> | undefined;
-/** Cấu hình site. Build (PROD) cache 1 lần/tiến trình; dev luôn đọc mới để sửa trong CMS thấy ngay. */
-export function getSiteSettings(): Promise<SiteSettings> {
-  if (import.meta.env.PROD && siteSettingsCache) return siteSettingsCache;
+const siteSettingsCache = new Map<Locale, Promise<SiteSettings>>();
+/** Cấu hình site theo ngôn ngữ. Build (PROD) cache 1 lần/tiến trình; dev luôn đọc mới để sửa trong CMS thấy ngay. */
+export function getSiteSettings(locale: Locale = DEFAULT_LOCALE): Promise<SiteSettings> {
+  const cached = siteSettingsCache.get(locale);
+  if (import.meta.env.PROD && cached) return cached;
+  // Chỉ xin trường *_en khi cần: trang tiếng Việt không phụ thuộc vào trường mới.
+  const fields =
+    'site_name,description,footer_text,default_og_image.id,default_og_image.alt' +
+    (locale === 'en' ? ',description_en,footer_text_en' : '');
   const p = (async () => {
     try {
       const res = await directusGet<RawSiteSettings | RawSiteSettings[] | null>(
-        '/items/site_settings?fields=site_name,description,footer_text,default_og_image.id,default_og_image.alt',
+        `/items/site_settings?fields=${fields}`,
       );
       const raw = Array.isArray(res.data) ? res.data[0] : res.data;
-      return toSiteSettings(raw);
+      return toSiteSettings(raw, undefined, locale);
     } catch (e) {
       // Chưa có quyền/bản ghi → mặc định; lỗi hệ thống vẫn nổi lên (giống các hàm khác).
-      if (e instanceof DirectusError && e.code === 'not_found') return toSiteSettings(null);
+      if (e instanceof DirectusError && e.code === 'not_found')
+        return toSiteSettings(null, undefined, locale);
       throw e;
     }
   })();
-  if (import.meta.env.PROD) siteSettingsCache = p;
+  if (import.meta.env.PROD) siteSettingsCache.set(locale, p);
   return p;
 }
 
@@ -291,19 +341,86 @@ async function renderBody(raw: string): Promise<string> {
 }
 
 async function toDetail(p: RawPost): Promise<PostDetail> {
+  const language = toLocale(p.language);
+  const body = p.body ? await renderBody(p.body) : null;
+  const translation = await findTranslation({
+    id: p.id,
+    slug: p.slug,
+    language,
+    translationOf: p.translation_of ?? null,
+  });
   return {
     id: p.id,
     title: p.title,
     slug: p.slug,
+    language,
+    translation,
     excerpt: p.excerpt ?? null,
-    body: p.body ? await renderBody(p.body) : null,
+    body,
     publishedAt: p.published_at ?? null,
     updatedAt: p.date_updated ?? null,
     author: toAuthorDetail(p.author),
-    category: toCategory(p.category),
+    category: toCategory(p.category, language),
     cover: toMedia(p.cover),
-    tags: toTags(p),
+    tags: toTags(p, language),
   };
+}
+
+// ---- Bản dịch (ADR-0018): bài gốc tiếng Việt ↔ bài tiếng Anh có `translation_of` trỏ về nó ----
+export interface TranslationRow {
+  id: string;
+  slug: string;
+  language: Locale;
+  translationOf: string | null;
+}
+
+/** Ghép cặp bản dịch từ danh sách bài đã đọc được: id bài → bản kia (ngôn ngữ + slug). Bản kia chưa xuất bản → không có. */
+export function buildTranslationPairs(rows: TranslationRow[]): Map<string, PostTranslation> {
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const pairs = new Map<string, PostTranslation>();
+  for (const r of rows) {
+    if (!r.translationOf || r.language === DEFAULT_LOCALE) continue;
+    const original = byId.get(r.translationOf);
+    if (!original || original.language !== DEFAULT_LOCALE) continue;
+    pairs.set(r.id, { language: original.language, slug: original.slug });
+    pairs.set(original.id, { language: r.language, slug: r.slug });
+  }
+  return pairs;
+}
+
+let translationRowsCache: Promise<TranslationRow[]> | undefined;
+/** Mọi bài đọc được (id, slug, ngôn ngữ, bản gốc) — một request cho cả lần build. */
+function listTranslationRows(): Promise<TranslationRow[]> {
+  if (import.meta.env.PROD && translationRowsCache) return translationRowsCache;
+  const p = directusGet<RawPost[]>(
+    '/items/posts?fields=id,slug,language,translation_of&limit=-1',
+  ).then((r) =>
+    r.data.map((x) => ({
+      id: x.id,
+      slug: x.slug,
+      language: toLocale(x.language),
+      translationOf: x.translation_of ?? null,
+    })),
+  );
+  if (import.meta.env.PROD) translationRowsCache = p;
+  return p;
+}
+
+/** Đã có bài xuất bản bằng `locale` chưa (bật hreflang/nút chuyển ngôn ngữ khi tiếng Anh có bài đầu tiên). */
+export async function hasPublishedContent(locale: Locale): Promise<boolean> {
+  return (await listTranslationRows()).some((r) => r.language === locale);
+}
+
+/** Cặp bản dịch của mọi bài đã xuất bản (sitemap, hreflang). */
+export async function getTranslationPairs(): Promise<Map<string, PostTranslation>> {
+  return buildTranslationPairs(await listTranslationRows());
+}
+
+async function findTranslation(self: TranslationRow): Promise<PostTranslation | null> {
+  const rows = await listTranslationRows();
+  // Bài đang xem có thể là bản nháp (máy chủ xem trước) nên chưa nằm trong danh sách: thêm chính nó trước khi ghép.
+  const all = rows.some((r) => r.id === self.id) ? rows : [...rows, self];
+  return buildTranslationPairs(all).get(self.id) ?? null;
 }
 
 function clampPage(n?: number): number {
@@ -317,6 +434,8 @@ function clampPageSize(n?: number): number {
 export interface ListParams {
   page?: number;
   pageSize?: number;
+  /** Ngôn ngữ của bài cần liệt kê (ADR-0018); mặc định tiếng Việt. */
+  locale?: Locale;
 }
 
 // ---- Thao tác hợp đồng (03d §2) ----
@@ -327,7 +446,8 @@ export async function listPublishedPosts(params: ListParams = {}): Promise<PostL
   const pageSize = clampPageSize(params.pageSize);
   const offset = (page - 1) * pageSize;
   const { data, meta } = await directusGet<RawPost[]>(
-    `/items/posts?fields=${SUMMARY_FIELDS}&sort=-published_at&limit=${pageSize}&offset=${offset}&meta=filter_count`,
+    `/items/posts?${langFilter(params.locale ?? DEFAULT_LOCALE)}` +
+      `&fields=${SUMMARY_FIELDS}&sort=-published_at&limit=${pageSize}&offset=${offset}&meta=filter_count`,
   );
   const total = meta?.filter_count ?? data.length;
   return {
@@ -336,11 +456,16 @@ export async function listPublishedPosts(params: ListParams = {}): Promise<PostL
   };
 }
 
-/** Lấy bài theo slug. `null` nếu không tồn tại/chưa publish (không lộ draft). */
-export async function getPostBySlug(slug: string): Promise<PostDetail | null> {
+/**
+ * Lấy bài theo slug. `null` nếu không tồn tại/chưa publish (không lộ draft). `locale`: chỉ nhận bài của ngôn ngữ đó
+ * (route /posts và /en/posts không render nhầm bài của nhau); bỏ trống (máy chủ xem trước) → bài của mọi ngôn ngữ.
+ */
+export async function getPostBySlug(slug: string, locale?: Locale): Promise<PostDetail | null> {
   try {
     const { data } = await directusGet<RawPost[]>(
-      `/items/posts?filter[slug][_eq]=${encodeURIComponent(slug)}&fields=${DETAIL_FIELDS}&limit=1`,
+      `/items/posts?filter[slug][_eq]=${encodeURIComponent(slug)}` +
+        (locale ? `&${langFilter(locale)}` : '') +
+        `&fields=${DETAIL_FIELDS}&limit=1`,
     );
     return data.length ? await toDetail(data[0]) : null;
   } catch (e) {
@@ -376,21 +501,22 @@ export const RESERVED_PAGE_SLUGS = new Set([
   'tag',
 ]);
 
-let pageLinksCache: Promise<PageLink[]> | undefined;
+const pageLinksCache = new Map<Locale, Promise<PageLink[]>>();
 /** Trang đã xuất bản (Public tự lọc status), theo thứ tự `sort` rồi tiêu đề; trang chưa có `sort` xếp cuối. Lỗi quyền/chưa có collection → rỗng. */
-export function listPageLinks(): Promise<PageLink[]> {
-  if (import.meta.env.PROD && pageLinksCache) return pageLinksCache;
+export function listPageLinks(locale: Locale = DEFAULT_LOCALE): Promise<PageLink[]> {
+  const cached = pageLinksCache.get(locale);
+  if (import.meta.env.PROD && cached) return cached;
   const p = (async () => {
     try {
       const { data } = await directusGet<(RawPage & { sort?: number | null })[]>(
-        '/items/pages?fields=title,slug,sort&limit=-1',
+        `/items/pages?${langFilter(locale)}&fields=title,slug,sort&limit=-1`,
       );
       return data
         .filter((x) => x.slug && !RESERVED_PAGE_SLUGS.has(x.slug))
         .sort(
           (a, b) =>
             (a.sort ?? Number.MAX_SAFE_INTEGER) - (b.sort ?? Number.MAX_SAFE_INTEGER) ||
-            a.title.localeCompare(b.title, 'vi'),
+            a.title.localeCompare(b.title, locale),
         )
         .map((x) => ({ title: x.title, slug: x.slug }));
     } catch (e) {
@@ -398,16 +524,20 @@ export function listPageLinks(): Promise<PageLink[]> {
       throw e;
     }
   })();
-  if (import.meta.env.PROD) pageLinksCache = p;
+  if (import.meta.env.PROD) pageLinksCache.set(locale, p);
   return p;
 }
 
 /** Trang tĩnh theo slug; `null` nếu không có/chưa xuất bản. */
-export async function getPageBySlug(slug: string): Promise<PageDetail | null> {
+export async function getPageBySlug(
+  slug: string,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<PageDetail | null> {
   if (RESERVED_PAGE_SLUGS.has(slug)) return null;
   try {
     const { data } = await directusGet<RawPage[]>(
-      `/items/pages?filter[slug][_eq]=${encodeURIComponent(slug)}&fields=title,slug,body,description,date_updated&limit=1`,
+      `/items/pages?filter[slug][_eq]=${encodeURIComponent(slug)}&${langFilter(locale)}` +
+        '&fields=title,slug,body,description,date_updated&limit=1',
     );
     const p = data[0];
     if (!p) return null;
@@ -434,6 +564,7 @@ export async function listPostsByCategory(
   const offset = (page - 1) * pageSize;
   const { data, meta } = await directusGet<RawPost[]>(
     `/items/posts?filter[category][slug][_eq]=${encodeURIComponent(categorySlug)}` +
+      `&${langFilter(params.locale ?? DEFAULT_LOCALE)}` +
       `&fields=${SUMMARY_FIELDS}&sort=-published_at&limit=${pageSize}&offset=${offset}&meta=filter_count`,
   );
   const total = meta?.filter_count ?? data.length;
@@ -444,12 +575,15 @@ export async function listPostsByCategory(
 }
 
 /** Lấy thông tin chuyên mục theo slug (cho tiêu đề trang). `null` nếu không có. */
-export async function getCategoryBySlug(slug: string): Promise<CategoryRef | null> {
+export async function getCategoryBySlug(
+  slug: string,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<CategoryRef | null> {
   try {
     const { data } = await directusGet<RawCategory[]>(
-      `/items/categories?filter[slug][_eq]=${encodeURIComponent(slug)}&fields=name,slug&limit=1`,
+      `/items/categories?filter[slug][_eq]=${encodeURIComponent(slug)}&fields=name,name_en,slug&limit=1`,
     );
-    return data.length ? toCategory(data[0]) : null;
+    return data.length ? toCategory(data[0], locale) : null;
   } catch (e) {
     if (e instanceof DirectusError && e.code === 'not_found') return null;
     throw e;
@@ -466,6 +600,7 @@ export async function listPostsByTag(
   const offset = (page - 1) * pageSize;
   const { data, meta } = await directusGet<RawPost[]>(
     `/items/posts?filter[tags][tags_id][slug][_eq]=${encodeURIComponent(tagSlug)}` +
+      `&${langFilter(params.locale ?? DEFAULT_LOCALE)}` +
       `&fields=${SUMMARY_FIELDS}&sort=-published_at&limit=${pageSize}&offset=${offset}&meta=filter_count`,
   );
   const total = meta?.filter_count ?? data.length;
@@ -476,12 +611,15 @@ export async function listPostsByTag(
 }
 
 /** Lấy thẻ theo slug (cho tiêu đề trang). `null` nếu không có / chưa gắn bài nào đã xuất bản. */
-export async function getTagBySlug(slug: string): Promise<TagRef | null> {
+export async function getTagBySlug(
+  slug: string,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<TagRef | null> {
   try {
     const { data } = await directusGet<RawCategory[]>(
-      `/items/tags?filter[slug][_eq]=${encodeURIComponent(slug)}&fields=name,slug&limit=1`,
+      `/items/tags?filter[slug][_eq]=${encodeURIComponent(slug)}&fields=name,name_en,slug&limit=1`,
     );
-    return data.length ? toCategory(data[0]) : null;
+    return data.length ? toCategory(data[0], locale) : null;
   } catch (e) {
     if (e instanceof DirectusError && e.code === 'not_found') return null;
     throw e;
@@ -498,6 +636,7 @@ export async function listPostsByAuthor(
   const offset = (page - 1) * pageSize;
   const { data, meta } = await directusGet<RawPost[]>(
     `/items/posts?filter[author][slug][_eq]=${encodeURIComponent(authorSlug)}` +
+      `&${langFilter(params.locale ?? DEFAULT_LOCALE)}` +
       `&fields=${SUMMARY_FIELDS}&sort=-published_at&limit=${pageSize}&offset=${offset}&meta=filter_count`,
   );
   const total = meta?.filter_count ?? data.length;
@@ -523,20 +662,28 @@ export async function getAuthorBySlug(slug: string): Promise<AuthorProfile | nul
 }
 
 /** Danh sách chuyên mục (thanh chuyên mục). Build (PROD) cache 1 lần/tiến trình. */
-let categoriesCache: Promise<CategoryRef[]> | undefined;
-export function listCategories(): Promise<CategoryRef[]> {
-  if (import.meta.env.PROD && categoriesCache) return categoriesCache;
+const categoriesCache = new Map<Locale, Promise<CategoryRef[]>>();
+export function listCategories(locale: Locale = DEFAULT_LOCALE): Promise<CategoryRef[]> {
+  const cached = categoriesCache.get(locale);
+  if (import.meta.env.PROD && cached) return cached;
   const p = directusGet<RawCategory[]>(
-    '/items/categories?fields=name,slug&sort=name&limit=-1',
-  ).then((r) => r.data.map(toCategory).filter((c): c is CategoryRef => c !== null));
-  if (import.meta.env.PROD) categoriesCache = p;
+    '/items/categories?fields=name,name_en,slug&sort=name&limit=-1',
+  ).then((r) =>
+    sortByLocalizedName(
+      r.data.map((c) => toCategory(c, locale)).filter((c): c is CategoryRef => c !== null),
+      locale,
+    ),
+  );
+  if (import.meta.env.PROD) categoriesCache.set(locale, p);
   return p;
 }
 
 /** Toàn bộ bài đã xuất bản (thân bài còn là HTML thô) để dựng chỉ mục tìm kiếm lúc build — mới nhất trước. */
-export async function listSearchDocs(): Promise<SearchDoc[]> {
+export async function listSearchDocs(locale: Locale = DEFAULT_LOCALE): Promise<SearchDoc[]> {
   const { data } = await directusGet<RawPost[]>(
-    '/items/posts?fields=title,slug,excerpt,body,published_at,category.name,tags.tags_id.name&sort=-published_at&limit=-1',
+    `/items/posts?${langFilter(locale)}` +
+      '&fields=title,slug,excerpt,body,published_at,category.name,category.name_en,category.slug,' +
+      'tags.tags_id.name,tags.tags_id.name_en,tags.tags_id.slug&sort=-published_at&limit=-1',
   );
   return data.map((p) => ({
     title: p.title,
@@ -544,28 +691,34 @@ export async function listSearchDocs(): Promise<SearchDoc[]> {
     excerpt: p.excerpt ?? null,
     body: p.body ?? null,
     publishedAt: p.published_at ?? null,
-    categoryName: p.category?.name ?? null,
-    tagNames: (p.tags ?? []).map((t) => t.tags_id?.name ?? '').filter(Boolean),
+    categoryName: toCategory(p.category, locale)?.name ?? p.category?.name ?? null,
+    tagNames: toTags(p, locale)
+      .map((t) => t.name)
+      .filter(Boolean),
   }));
 }
 
 /** Các tháng có bài (mới nhất trước) kèm số bài — trang /archive. Tháng theo giờ VN (archive.ts). */
-export async function getArchiveMonths(): Promise<ArchiveMonth[]> {
+export async function getArchiveMonths(locale: Locale = DEFAULT_LOCALE): Promise<ArchiveMonth[]> {
   const { data } = await directusGet<{ published_at?: string | null }[]>(
-    '/items/posts?fields=published_at&limit=-1',
+    `/items/posts?${langFilter(locale)}&fields=published_at&limit=-1`,
   );
   return groupByMonth(data.map((p) => p.published_at ?? null));
 }
 
 /** Tất cả bài đã xuất bản trong một tháng (giờ VN), mới nhất trước. Một tháng hiếm khi quá 50 bài → gom hết các trang. */
-export async function listPostsByMonth(year: number, month: number): Promise<PostSummary[]> {
+export async function listPostsByMonth(
+  year: number,
+  month: number,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<PostSummary[]> {
   const { from, to } = monthRange(year, month);
   const items: PostSummary[] = [];
   for (let page = 1; ; page++) {
     const offset = (page - 1) * MAX_PAGE_SIZE;
     const { data } = await directusGet<RawPost[]>(
       `/items/posts?filter[published_at][_gte]=${encodeURIComponent(from)}` +
-        `&filter[published_at][_lt]=${encodeURIComponent(to)}` +
+        `&filter[published_at][_lt]=${encodeURIComponent(to)}&${langFilter(locale)}` +
         `&fields=${SUMMARY_FIELDS}&sort=-published_at&limit=${MAX_PAGE_SIZE}&offset=${offset}`,
     );
     items.push(...data.map(toSummary));
@@ -576,19 +729,24 @@ export async function listPostsByMonth(year: number, month: number): Promise<Pos
 // ---- Hỗ trợ getStaticPaths (SSG — ADR-0006) ----
 
 /** Tất cả slug bài đã xuất bản (dựng route tĩnh /posts/[slug]). */
-export async function getAllPublishedPostSlugs(): Promise<string[]> {
-  const { data } = await directusGet<{ slug: string }[]>(`/items/posts?fields=slug&limit=-1`);
+export async function getAllPublishedPostSlugs(locale: Locale = DEFAULT_LOCALE): Promise<string[]> {
+  const { data } = await directusGet<{ slug: string }[]>(
+    `/items/posts?${langFilter(locale)}&fields=slug&limit=-1`,
+  );
   return data.map((p) => p.slug);
 }
 
 /** Slug + ngày xuất bản của mọi bài đã xuất bản — dùng cho `<lastmod>` trong sitemap. */
-export async function listPostSitemapEntries(): Promise<
-  { slug: string; publishedAt: string | null; updatedAt: string | null }[]
-> {
+export async function listPostSitemapEntries(
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<{ id: string; slug: string; publishedAt: string | null; updatedAt: string | null }[]> {
   const { data } = await directusGet<
-    { slug: string; published_at?: string | null; date_updated?: string | null }[]
-  >(`/items/posts?fields=slug,published_at,date_updated&sort=-published_at&limit=-1`);
+    { id: string; slug: string; published_at?: string | null; date_updated?: string | null }[]
+  >(
+    `/items/posts?${langFilter(locale)}&fields=id,slug,published_at,date_updated&sort=-published_at&limit=-1`,
+  );
   return data.map((p) => ({
+    id: p.id,
     slug: p.slug,
     publishedAt: p.published_at ?? null,
     updatedAt: p.date_updated ?? null,
@@ -623,54 +781,73 @@ export function buildSlugRedirects(
 }
 
 /** Slug cũ → slug hiện tại của bài đã xuất bản (dựng trang chuyển hướng /posts/<slug-cũ>). */
-export async function getPostSlugRedirects(): Promise<SlugRedirect[]> {
+export async function getPostSlugRedirects(
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<SlugRedirect[]> {
   const { data } = await directusGet<{ slug: string; previous_slugs?: unknown }[]>(
-    `/items/posts?fields=slug,previous_slugs&limit=-1`,
+    `/items/posts?${langFilter(locale)}&fields=slug,previous_slugs&limit=-1`,
   );
   return buildSlugRedirects(data);
 }
 
 /** Slug các thẻ có bài đã xuất bản (dựng route tĩnh /tag/[slug]). Public chỉ đọc được thẻ như vậy (apply-permissions.sh). */
-export async function getAllTagSlugs(): Promise<string[]> {
-  const { data } = await directusGet<{ slug: string }[]>(
-    `/items/tags?fields=slug&sort=slug&limit=-1`,
-  );
-  return data.map((t) => t.slug);
+export async function getAllTagSlugs(locale: Locale = DEFAULT_LOCALE): Promise<string[]> {
+  if (locale === DEFAULT_LOCALE) {
+    const { data } = await directusGet<{ slug: string }[]>(
+      `/items/tags?fields=slug&sort=slug&limit=-1`,
+    );
+    return data.map((t) => t.slug);
+  }
+  // Ngôn ngữ khác: chỉ thẻ có bài của ngôn ngữ đó (không sinh trang thẻ rỗng).
+  const { data } = await directusGet<
+    { tags?: { tags_id?: { slug?: string | null } | null }[] | null }[]
+  >(`/items/posts?${langFilter(locale)}&fields=tags.tags_id.slug&limit=-1`);
+  const slugs = data.flatMap((p) => (p.tags ?? []).map((t) => t.tags_id?.slug ?? ''));
+  return [...new Set(slugs.filter(Boolean))].sort();
 }
 
 /** Slug các tác giả CÓ bài đã xuất bản (dựng route tĩnh /author/[slug]) — tác giả chưa có bài không có trang. */
-export async function getAllAuthorSlugs(): Promise<string[]> {
+export async function getAllAuthorSlugs(locale: Locale = DEFAULT_LOCALE): Promise<string[]> {
   const { data } = await directusGet<{ author?: { slug?: string | null } | null }[]>(
-    '/items/posts?fields=author.slug&limit=-1',
+    `/items/posts?${langFilter(locale)}&fields=author.slug&limit=-1`,
   );
   return [...new Set(data.map((p) => p.author?.slug ?? '').filter(Boolean))].sort();
 }
 
 /** Chuyên mục kèm mô tả + số bài đã xuất bản, theo tên. Build (PROD) cache 1 lần/tiến trình. */
-let categoryInfosCache: Promise<CategoryInfo[]> | undefined;
-export function listCategoryInfos(): Promise<CategoryInfo[]> {
-  if (import.meta.env.PROD && categoryInfosCache) return categoryInfosCache;
+const categoryInfosCache = new Map<Locale, Promise<CategoryInfo[]>>();
+export function listCategoryInfos(locale: Locale = DEFAULT_LOCALE): Promise<CategoryInfo[]> {
+  const cached = categoryInfosCache.get(locale);
+  if (import.meta.env.PROD && cached) return cached;
   const p = Promise.all([
-    directusGet<RawCategory[]>('/items/categories?fields=name,slug,description&sort=name&limit=-1'),
-    directusGet<{ category?: { slug?: string | null } | null }[]>(
-      '/items/posts?fields=category.slug&limit=-1',
+    directusGet<RawCategory[]>(
+      '/items/categories?fields=name,name_en,slug,description,description_en&sort=name&limit=-1',
     ),
-  ]).then(([cats, posts]) => {
-    const counts = new Map<string, number>();
-    for (const post of posts.data) {
-      const s = post.category?.slug;
-      if (s) counts.set(s, (counts.get(s) ?? 0) + 1);
-    }
-    return cats.data
-      .map((c) => {
-        const ref = toCategory(c);
-        return ref
-          ? { ...ref, description: c.description?.trim() || null, count: counts.get(ref.slug) ?? 0 }
-          : null;
-      })
-      .filter((c): c is CategoryInfo => c !== null);
-  });
-  if (import.meta.env.PROD) categoryInfosCache = p;
+    directusGet<{ category?: { slug?: string | null } | null }[]>(
+      `/items/posts?${langFilter(locale)}&fields=category.slug&limit=-1`,
+    ),
+  ])
+    .then(([cats, posts]) => {
+      const counts = new Map<string, number>();
+      for (const post of posts.data) {
+        const s = post.category?.slug;
+        if (s) counts.set(s, (counts.get(s) ?? 0) + 1);
+      }
+      return cats.data
+        .map((c) => {
+          const ref = toCategory(c, locale);
+          return ref
+            ? {
+                ...ref,
+                description: categoryDescription(c, locale),
+                count: counts.get(ref.slug) ?? 0,
+              }
+            : null;
+        })
+        .filter((c): c is CategoryInfo => c !== null);
+    })
+    .then((list) => sortByLocalizedName(list, locale));
+  if (import.meta.env.PROD) categoryInfosCache.set(locale, p);
   return p;
 }
 

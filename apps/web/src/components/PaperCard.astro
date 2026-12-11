@@ -4,12 +4,14 @@
 import type { PostSummary } from '../lib/types';
 import { formatDate, formatStamp } from '../lib/format';
 import CoverImage from './CoverImage.astro';
+import { i18nFor } from '../lib/i18n';
 
 interface Props {
   post: PostSummary;
 }
 const { post } = Astro.props;
-const href = `/posts/${post.slug}`;
+const { locale, href: localize } = i18nFor(Astro.url);
+const href = localize(`/posts/${post.slug}`);
 const stamp = formatStamp(post.publishedAt);
 ---
 
@@ -33,12 +35,12 @@ const stamp = formatStamp(post.publishedAt);
     {
       post.category && (
         <p class="kicker">
-          <a href={`/category/${post.category.slug}`}>{post.category.name}</a>
+          <a href={localize(`/category/${post.category.slug}`)}>{post.category.name}</a>
         </p>
       )
     }
     <h2><a href={href}>{post.title}</a></h2>
     {post.excerpt && <p class="paper-card__ex">{post.excerpt}</p>}
-    {post.publishedAt && <p class:list={['meta', { 'sr-only': !!post.cover }]}>{formatDate(post.publishedAt)}</p>}
+    {post.publishedAt && <p class:list={['meta', { 'sr-only': !!post.cover }]}>{formatDate(post.publishedAt, locale)}</p>}
   </div>
 </li>

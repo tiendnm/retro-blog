@@ -15,12 +15,13 @@ export function shouldAttribute({ text, inCode = false }: CopyContext): boolean 
   return !inCode && text.replace(/\s+/g, '').length >= MIN_ATTRIBUTION_CHARS;
 }
 
-export function attributionText(text: string, title: string, url: string): string {
-  return `${text.replace(/\s+$/, '')}\n\nNguồn: ${title} — ${url}`;
+/** `label`: chữ "Nguồn" theo ngôn ngữ trang ("Source" ở bản tiếng Anh). */
+export function attributionText(text: string, title: string, url: string, label = 'Nguồn'): string {
+  return `${text.replace(/\s+$/, '')}\n\n${label}: ${title} — ${url}`;
 }
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function attributionHtml(html: string, title: string, url: string): string {
-  return `${html}<p>Nguồn: <a href="${escapeHtml(url)}">${escapeHtml(title)}</a></p>`;
+export function attributionHtml(html: string, title: string, url: string, label = 'Nguồn'): string {
+  return `${html}<p>${escapeHtml(label)}: <a href="${escapeHtml(url)}">${escapeHtml(title)}</a></p>`;
 }

@@ -33,7 +33,9 @@ describe('thẻ trong DTO', () => {
       { name: 'Pentium 4', slug: 'pentium-4' },
       { name: 'Retro', slug: 'retro' },
     ]);
-    expect(String(f.mock.calls[0][0])).toContain('tags.tags_id.name,tags.tags_id.slug');
+    expect(String(f.mock.calls[0][0])).toContain(
+      'tags.tags_id.name,tags.tags_id.name_en,tags.tags_id.slug',
+    );
   });
 
   it('detail: có tags; bài không có field tags → mảng rỗng', async () => {
@@ -102,7 +104,9 @@ describe('trang tĩnh (pages)', () => {
       { title: 'Alpha', slug: 'alpha' },
       { title: 'Zeta', slug: 'zeta' },
     ]);
-    expect(String(f.mock.calls[0][0])).toContain('/items/pages?fields=title,slug,sort');
+    expect(String(f.mock.calls[0][0])).toContain(
+      '/items/pages?filter[language][_eq]=vi&fields=title,slug,sort',
+    );
   });
 
   it('listPageLinks: chưa có quyền/collection (403) → rỗng, không làm hỏng build', async () => {

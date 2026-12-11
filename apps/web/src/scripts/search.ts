@@ -1,14 +1,20 @@
 // Trang /search: nạp chỉ mục lần đầu cần tìm, tìm khi gõ/gửi form, vẽ kết quả bằng DOM (textContent — không innerHTML).
 // Tuân CSP (script-src 'self', connect-src 'self'): không inline, không thư viện ngoài.
+import { clientMessages, pageLocale } from '../i18n/client';
 import { formatDate } from '../lib/format';
+import { localizePath } from '../lib/locale';
 import { type SearchEntry, search, snippet } from '../lib/search';
 
+const locale = pageLocale();
+const m = clientMessages(locale);
 const MAX_RESULTS = 50;
 const DEBOUNCE_MS = 150;
 
 let indexPromise: Promise<SearchEntry[]> | undefined;
 function loadIndex(): Promise<SearchEntry[]> {
-  const p = fetch('/search-index.json', { headers: { Accept: 'application/json' } }).then((r) => {
+  const p = fetch(localizePath('/search-index.json', locale), {
+    headers: { Accept: 'application/json' },
+  }).then((r) => {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return r.json() as Promise<SearchEntry[]>;
   });
@@ -38,7 +44,7 @@ function renderItem(entry: SearchEntry, query: string): HTMLLIElement {
   body.append(h2);
   const sn = snippet(entry, query);
   if (sn) body.append(el('p', undefined, sn));
-  if (entry.d) body.append(el('p', 'meta', formatDate(entry.d)));
+  if (entry.d) body.append(el('p', 'meta', formatDate(entry.d, locale)));
   li.append(body);
   return li;
 }
@@ -59,19 +65,18 @@ function init(): void {
       if (status) status.textContent = '';
       return;
     }
-    if (status) status.textContent = 'Đang tìm…';
+    if (status) status.textContent = m.searching;
     try {
       const hits = search(await loadIndex(), q);
       if (mine !== seq) return;
       list?.replaceChildren(...hits.slice(0, MAX_RESULTS).map((h) => renderItem(h.entry, q)));
       if (status) {
         status.textContent = hits.length
-          ? `${hits.length} kết quả cho “${q}”${hits.length > MAX_RESULTS ? ` (hiện ${MAX_RESULTS} đầu tiên)` : ''}.`
-          : `Không có bài nào khớp “${q}”.`;
+          ? m.searchResults(hits.length, q, MAX_RESULTS)
+          : m.searchNone(q);
       }
     } catch {
-      if (mine === seq && status)
-        status.textContent = 'Không tải được dữ liệu tìm kiếm. Thử tải lại trang.';
+      if (mine === seq && status) status.textContent = m.searchError;
     }
   }
 

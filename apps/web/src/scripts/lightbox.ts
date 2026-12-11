@@ -4,6 +4,7 @@
 // Điều khiển: Esc/✕/bấm nền để đóng; ←/→ hoặc nút để chuyển ảnh; Enter/Space trên ảnh để mở.
 // Zoom: nút −/+/100%, phím + − 0, lăn chuột, nhấp đúp (hoặc chạm đúp), chụm 2 ngón; kéo để di chuyển khi đã phóng.
 
+import { clientMessages, pageLocale } from '../i18n/client';
 import { RESET, type ZoomState, clampPan, zoomAt } from '../lib/zoom';
 
 const FULL_WIDTH = 2000;
@@ -37,22 +38,23 @@ function init(): void {
   const images = Array.from(document.querySelectorAll<HTMLImageElement>('.prose img'));
   if (images.length === 0 || typeof HTMLDialogElement === 'undefined') return;
 
+  const m = clientMessages(pageLocale());
   const dialog = document.createElement('dialog');
   dialog.className = 'lightbox';
-  dialog.setAttribute('aria-label', 'Xem ảnh');
+  dialog.setAttribute('aria-label', m.lbDialog);
   dialog.innerHTML = `
-    <button type="button" class="lightbox__btn lightbox__close" aria-label="Đóng">✕</button>
-    <div class="lightbox__tools" role="group" aria-label="Phóng to / thu nhỏ">
-      <button type="button" class="lightbox__btn lightbox__zoom-out" aria-label="Thu nhỏ">−</button>
-      <button type="button" class="lightbox__btn lightbox__zoom-reset" aria-label="100% — về kích thước vừa khung">100%</button>
-      <button type="button" class="lightbox__btn lightbox__zoom-in" aria-label="Phóng to">+</button>
+    <button type="button" class="lightbox__btn lightbox__close" aria-label="${m.lbClose}">✕</button>
+    <div class="lightbox__tools" role="group" aria-label="${m.lbZoomGroup}">
+      <button type="button" class="lightbox__btn lightbox__zoom-out" aria-label="${m.lbZoomOut}">−</button>
+      <button type="button" class="lightbox__btn lightbox__zoom-reset" aria-label="${m.lbZoomReset('100%')}">100%</button>
+      <button type="button" class="lightbox__btn lightbox__zoom-in" aria-label="${m.lbZoomIn}">+</button>
     </div>
-    <button type="button" class="lightbox__btn lightbox__prev" aria-label="Ảnh trước">‹</button>
+    <button type="button" class="lightbox__btn lightbox__prev" aria-label="${m.lbPrev}">‹</button>
     <figure class="lightbox__figure">
       <div class="lightbox__stage"><img class="lightbox__img" alt="" draggable="false" /></div>
       <figcaption class="lightbox__caption"></figcaption>
     </figure>
-    <button type="button" class="lightbox__btn lightbox__next" aria-label="Ảnh sau">›</button>`;
+    <button type="button" class="lightbox__btn lightbox__next" aria-label="${m.lbNext}">›</button>`;
   document.body.append(dialog);
 
   const stage = q<HTMLElement>(dialog, '.lightbox__stage');
@@ -76,7 +78,7 @@ function init(): void {
     const pct = `${Math.round(st.s * 100)}%`;
     zoomReset.textContent = pct;
     // WCAG 2.5.3 (Label in Name): tên truy cập phải chứa đúng chữ đang hiển thị.
-    zoomReset.setAttribute('aria-label', `${pct} — về kích thước vừa khung`);
+    zoomReset.setAttribute('aria-label', m.lbZoomReset(pct));
     zoomOut.disabled = st.s <= 1;
   }
 
