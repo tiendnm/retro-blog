@@ -5,7 +5,7 @@
 // Dùng chung cho /en (ADR-0018): bản tiếng Anh ở src/pages/en/… import trang này; ngôn ngữ lấy từ URL.
 import Base from '../layouts/Base.astro';
 import { getPageBySlug, getSiteSettings } from '../lib/directus';
-import { i18nFor } from '../lib/i18n';
+import { i18nFor, localizePath } from '../lib/i18n';
 import { cmsPagePaths } from '../lib/static-paths';
 
 export const getStaticPaths = () => cmsPagePaths('vi');
@@ -18,9 +18,17 @@ const { locale } = i18nFor(Astro.url);
 const { siteName } = await getSiteSettings(locale);
 const page = await getPageBySlug(slug!, locale);
 if (!page) throw new Error(`Không tìm thấy trang đã xuất bản: ${slug}`);
+const tr = page.translation;
+const alternates = tr
+  ? { [locale]: localizePath(`/${page.slug}`, locale), [tr.language]: localizePath(`/${tr.slug}`, tr.language) }
+  : undefined;
 ---
 
-<Base title={`${page.title} — ${siteName}`} description={page.description ?? undefined}>
+<Base
+  title={`${page.title} — ${siteName}`}
+  description={page.description ?? undefined}
+  alternates={alternates}
+>
   <article class="post">
     <header class="post__header"><h1>{page.title}</h1></header>
     {page.body && <div class="prose" set:html={page.body} />}

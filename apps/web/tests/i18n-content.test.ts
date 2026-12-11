@@ -55,6 +55,37 @@ describe('cặp bản dịch (ADR-0018)', () => {
     expect(String(f.mock.calls[0][0])).toContain('filter[language][_eq]=en');
   });
 
+  it('getPageBySlug: trang tiếng Anh ghép với trang tiếng Việt (hreflang cho /en/about)', async () => {
+    const f = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: [
+              { id: 'pe', title: 'About', slug: 'about', language: 'en', translation_of: 'pv' },
+            ],
+          }),
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: [
+              { id: 'pv', slug: 'gioi-thieu', language: 'vi', translation_of: null },
+              { id: 'pe', slug: 'about', language: 'en', translation_of: 'pv' },
+            ],
+          }),
+        ),
+      );
+    vi.stubGlobal('fetch', f);
+    const { getPageBySlug } = await loadClient();
+    const p = await getPageBySlug('about', 'en');
+    expect(p?.translation).toEqual({ language: 'vi', slug: 'gioi-thieu' });
+    expect(String(f.mock.calls[1][0])).toContain(
+      '/items/pages?fields=id,slug,language,translation_of',
+    );
+  });
+
   it('getPostBySlug không truyền locale (máy chủ xem trước) → không lọc ngôn ngữ', async () => {
     const f = mockFetch({ data: [] });
     const { getPostBySlug } = await loadClient();

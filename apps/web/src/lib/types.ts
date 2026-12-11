@@ -122,6 +122,8 @@ export interface PageLink {
 
 /** Page — trang tĩnh đầy đủ (`/<slug>`): nội dung HTML đã làm sạch + mô tả SEO. */
 export interface PageDetail extends PageLink {
+  /** Bản dịch đã xuất bản của trang (ADR-0018); `null` nếu chưa có. */
+  translation?: PostTranslation | null;
   body: string | null;
   description: string | null;
   updatedAt: string | null;
