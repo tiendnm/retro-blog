@@ -524,6 +524,15 @@ main {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
+.site-footer__license {
+  grid-column: 1 / -1;
+  margin: calc(-1 * var(--space-4)) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.site-footer .site-footer__license-link {
+  text-decoration: underline;
+}
 @media (max-width: 720px) {
   .site-footer__inner {
     grid-template-columns: 1fr 1fr;

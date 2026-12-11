@@ -1,6 +1,7 @@
 ---
 // Footer site: thanh đen tràn mép, 3 cột (giới thiệu · chuyên mục · liên kết) + dòng bản quyền. Năm lấy lúc build (SSG).
 import { getSiteSettings, listCategoryInfos, listPageLinks } from '../lib/directus';
+import { CONTENT_LICENSE } from '../lib/license';
 
 const { siteName, description, footerText } = await getSiteSettings();
 const pages = await listPageLinks();
@@ -41,5 +42,12 @@ const [mark] = siteName.split(/\s+-\s+/);
       </ul>
     </nav>
     <p class="site-footer__copy">{footerText}</p>
+    <p class="site-footer__license">
+      Bài viết và ảnh trên blog theo giấy phép{' '}
+      <a class="site-footer__license-link" rel="license" href={CONTENT_LICENSE.humanUrl}>
+        {CONTENT_LICENSE.name}
+      </a>
+      : cứ chia sẻ, nhớ ghi nguồn kèm link bài gốc, không dùng vào mục đích thương mại.
+    </p>
   </div>
 </footer>

@@ -1,6 +1,7 @@
 // Dựng RSS 2.0 cho /rss.xml — hàm thuần (không gọi Directus, không đọc env) để test được.
 // Nội dung đầy đủ trong <content:encoded> (CDATA): body đã qua sanitizeBody + rewriteAssetUrls ở thin client,
 // ở đây chỉ đổi URL tương đối nội bộ ("/posts/x") sang tuyệt đối vì feed reader không có origin để ghép.
+import { CONTENT_LICENSE } from './license';
 import type { PostDetail } from './types';
 
 export interface FeedSite {
@@ -55,6 +56,7 @@ export function buildRss(site: FeedSite, posts: PostDetail[]): string {
     <link>${xmlEscape(site.base)}/</link>
     <description>${xmlEscape(site.description)}</description>
     <language>vi</language>
+    <copyright>${xmlEscape(`Nội dung theo giấy phép ${CONTENT_LICENSE.name} — ${CONTENT_LICENSE.url}`)}</copyright>
     <atom:link href="${xmlEscape(site.base)}/rss.xml" rel="self" type="application/rss+xml" />${newest ? `\n    <lastBuildDate>${rfc822(newest)}</lastBuildDate>` : ''}
 ${posts.map((p) => itemXml(p, site)).join('\n')}
   </channel>

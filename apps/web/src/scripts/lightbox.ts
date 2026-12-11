@@ -13,6 +13,8 @@ const DOUBLE_TAP_MS = 300;
 const TAP_SLOP = 8; // px: dịch ít hơn mức này vẫn tính là "chạm", không phải kéo
 
 function fullSrc(img: HTMLImageElement): string {
+  // Ảnh đã đóng watermark lúc build: bản lớn sinh sẵn nằm ở data-full.
+  if (img.dataset.full) return new URL(img.dataset.full, location.href).href;
   // Asset Directus: xin bản webp lớn qua transform; URL khác: dùng nguyên.
   try {
     const url = new URL(img.currentSrc || img.src, location.href);

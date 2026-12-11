@@ -30,11 +30,14 @@ import { type ArchiveMonth, groupByMonth, monthRange } from './archive';
 import {
   type AssetSize,
   assetIdsNeedingSize,
+  bodyImageAssetIds,
   optimizeBodyImages,
   rewriteAssetUrls,
 } from './rewrite-assets';
 import type { SearchDoc } from './search-index';
 import { sanitizeBody } from './sanitize-body';
+import { FULL_WIDTH, watermarkUrl } from './watermark';
+import { ensureWatermarked, watermarkEnabled } from './watermark-build';
 
 // URL container→Directus (server-side). Không token ⇒ Public role.
 const INTERNAL_URL = process.env.DIRECTUS_INTERNAL_URL ?? 'http://directus:8055';
@@ -258,9 +261,33 @@ async function fetchAssetSizes(ids: string[]): Promise<Map<string, AssetSize>> {
   return sizes;
 }
 
+// Tải file GỐC của một ảnh (vai Public, mạng nội bộ) để đóng watermark lúc build. Ảnh lớn → cho thời gian chờ dài hơn.
+const ASSET_TIMEOUT_MS = 60_000;
+async function fetchAssetOriginal(id: string): Promise<Uint8Array> {
+  const res = await fetch(`${INTERNAL_URL}/assets/${encodeURIComponent(id)}`, {
+    signal: AbortSignal.timeout(ASSET_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new DirectusError('system', `Directus trả ${res.status} cho asset ${id}`);
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+/** Ảnh nào đã có bản đóng watermark (build production site công khai); còn lại giữ URL Directus. */
+async function watermarkedIds(html: string): Promise<Set<string>> {
+  const ok = new Set<string>();
+  if (!watermarkEnabled(import.meta.env.PROD)) return ok;
+  for (const id of bodyImageAssetIds(html)) {
+    if (await ensureWatermarked(id, fetchAssetOriginal)) ok.add(id);
+  }
+  return ok;
+}
+
 async function renderBody(raw: string): Promise<string> {
   const html = rewriteAssetUrls(sanitizeBody(raw), PUBLIC_URL);
-  return optimizeBodyImages(html, await fetchAssetSizes(assetIdsNeedingSize(html)));
+  const marked = await watermarkedIds(html);
+  return optimizeBodyImages(html, await fetchAssetSizes(assetIdsNeedingSize(html)), {
+    variantUrl: (id, w) => (marked.has(id) ? watermarkUrl(id, w) : null),
+    fullWidth: FULL_WIDTH,
+  });
 }
 
 async function toDetail(p: RawPost): Promise<PostDetail> {

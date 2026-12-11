@@ -96,6 +96,7 @@ describe('buildPostJsonLd', () => {
       image: ctx.imageAbs,
       mainEntityOfPage: ctx.pageUrl,
       publisher: { '@type': 'Organization', name: 'Retro Blog' },
+      license: 'https://creativecommons.org/licenses/by-nc/4.0/',
     });
   });
 
