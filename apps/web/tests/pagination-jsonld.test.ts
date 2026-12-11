@@ -57,6 +57,8 @@ describe('pageCells (cửa sổ phân trang)', () => {
 
 const post: PostDetail = {
   id: 'p1',
+  language: 'vi',
+  translation: null,
   title: 'Máy Apple II',
   slug: 'may-apple-ii',
   excerpt: 'Tóm tắt',

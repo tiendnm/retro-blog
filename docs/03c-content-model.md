@@ -22,6 +22,8 @@
 | title | text | ✅ | Tiêu đề | |
 | slug | slug | ✅ | Định danh URL | duy nhất, ổn định (BR-2) |
 | previous_slugs | danh sách chuỗi | ❌ | Slug cũ của bài (chỉ khi đã đổi slug sau xuất bản) | tạo trang chuyển hướng `/posts/<slug-cũ>`; không trùng bài đang sống |
+| language | enum `vi`/`en` | ✅ | Ngôn ngữ của bài ([§6](#6-đa-ngôn-ngữ-i18n--khái-niệm)) | mặc định `vi` |
+| translation_of | reference → Post | ❌ | Chỉ bản tiếng Anh: bài tiếng Việt gốc | trỏ tới bài `vi`; mỗi bài gốc tối đa một bản dịch |
 | excerpt | text | ❌ | Tóm tắt | dùng cho list & SEO |
 | body | rich-text | ✅ | Nội dung chính | |
 | status | enum | ✅ | Trạng thái biên tập | theo state machine [03b §4](./03b-domain-model.md) |
@@ -47,6 +49,7 @@
 | name | text | ✅ | Tên chuyên mục | |
 | slug | slug | ✅ | Định danh URL | duy nhất, ổn định |
 | description | text | ❌ | Mô tả | |
+| name_en / description_en | text | ❌ | Tên / mô tả tiếng Anh | trống → dùng bản tiếng Việt |
 | parent | reference → Category | ❌ | Chuyên mục cha | cho phân cấp (theo [03b §2](./03b-domain-model.md)); không tạo vòng |
 
 ### 2.4. Tag (Thẻ)
@@ -57,6 +60,7 @@
 |---|---|---|---|---|
 | name | text | ✅ | Tên thẻ | |
 | slug | slug | ✅ | Định danh URL | duy nhất, ổn định |
+| name_en | text | ❌ | Tên tiếng Anh | trống → dùng `name` |
 
 ### 2.5. Media (Ảnh/Tệp)
 
@@ -75,6 +79,7 @@
 | site_name | text | ✅ | Tên site (header, tiêu đề trang, og:site_name) | mặc định "Retro Blog" |
 | description | text | ❌ | Mô tả mặc định (meta description) khi trang không có mô tả riêng | |
 | footer_text | text | ❌ | Chữ footer | `{year}` → năm hiện tại |
+| description_en / footer_text_en | text | ❌ | Mô tả / chữ footer cho trang `/en` | trống → chữ mặc định tiếng Anh |
 | default_og_image | media | ❌ | Ảnh chia sẻ mặc định | khuyến nghị 1200×630; trống → ảnh tĩnh mặc định |
 
 ### 2.7. Page (Trang tĩnh)
@@ -89,6 +94,7 @@
 | description | text | ❌ | Meta description | trống → mô tả mặc định của site |
 | status | enum | ✅ | draft / published | chỉ `published` công khai |
 | sort | integer | ❌ | Thứ tự ở chân trang (nhỏ trước) | trống → xếp cuối, theo tiêu đề |
+| language / translation_of | như Post | ✅ / ❌ | Ngôn ngữ và trang gốc (bản dịch) | như Post |
 
 ## 3. Quan hệ giữa các loại nội dung
 
@@ -116,7 +122,11 @@
 
 ## 6. Đa ngôn ngữ (i18n) — khái niệm
 
-- Loại nội dung nào cần dịch, mô hình bản dịch (khái niệm, không phải cơ chế CMS). Ngoài MVP ([01a §5](./01a-mvp-scope.md), Future) — chưa có nhu cầu; bổ sung khi Product yêu cầu đa ngôn ngữ.
+Quyết định: [ADR-0018](./adr/0018-multilingual-vi-en.md) (2026-12-11).
+
+- **Ngôn ngữ:** tiếng Việt (mặc định) và tiếng Anh. Mỗi Post/Page có `language`.
+- **Mô hình bản dịch:** bản dịch là **một Post/Page riêng** (`language = en`), trỏ về bản gốc bằng `translation_of`. Bản dịch có trạng thái, slug, ngày xuất bản riêng; dùng chung ảnh bìa, chuyên mục, thẻ với bản gốc (sao chép khi tạo).
+- **Phân loại (Category/Tag) và SiteSettings** không tách bản ghi: thêm trường `*_en`, trống thì dùng bản tiếng Việt.
 
 ## 7. Con trỏ hiện thực (non-normative)
 

@@ -69,7 +69,9 @@ describe('tác giả', () => {
     });
     const c = await loadClient();
     expect(await c.getAllAuthorSlugs()).toEqual(['an', 'binh']);
-    expect(String(f.mock.calls[0][0])).toContain('/items/posts?fields=author.slug&limit=-1');
+    expect(String(f.mock.calls[0][0])).toContain(
+      '/items/posts?filter[language][_eq]=vi&fields=author.slug&limit=-1',
+    );
   });
 
   it('listPostsByAuthor: lọc theo slug (đã encode), mới nhất trước, có phân trang', async () => {
@@ -113,7 +115,11 @@ describe('listCategoryInfos', () => {
       { name: 'CPU', slug: 'cpu', description: 'Bộ vi xử lý', count: 2 },
       { name: 'RAM', slug: 'ram', description: null, count: 0 },
     ]);
-    expect(String(f.mock.calls[0][0])).toContain('/items/categories?fields=name,slug,description');
-    expect(String(f.mock.calls[1][0])).toContain('/items/posts?fields=category.slug&limit=-1');
+    expect(String(f.mock.calls[0][0])).toContain(
+      '/items/categories?fields=name,name_en,slug,description,description_en',
+    );
+    expect(String(f.mock.calls[1][0])).toContain(
+      '/items/posts?filter[language][_eq]=vi&fields=category.slug&limit=-1',
+    );
   });
 });

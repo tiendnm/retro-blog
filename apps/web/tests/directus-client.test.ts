@@ -66,6 +66,7 @@ describe('mapping DTO', () => {
       id: 'p1',
       title: 'Z80',
       slug: 'z80',
+      language: 'vi',
       excerpt: null,
       cover: { url: 'https://cms.example.com/assets/c1', alt: '' },
       publishedAt: '2026-01-02T00:00:00Z',
@@ -205,12 +206,13 @@ describe('getPostBySlug — kích thước ảnh chèn bằng preset editor', ()
       .mockResolvedValueOnce(new Response(JSON.stringify({ data: [post] })))
       .mockResolvedValueOnce(
         new Response(JSON.stringify({ data: [{ id: ID, width: 4000, height: 3000 }] })),
-      );
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [] })));
     vi.stubGlobal('fetch', fn);
     const { getPostBySlug } = await loadClient();
     const p = await getPostBySlug('t');
     expect(p?.body).toContain('width="4000" height="3000"');
-    expect(fn).toHaveBeenCalledTimes(2);
+    expect(fn).toHaveBeenCalledTimes(3); // bài, kích thước ảnh, cặp bản dịch
     expect(String(fn.mock.calls[1][0])).toContain('/files?filter[id][_in]=' + ID);
   });
 
@@ -220,7 +222,8 @@ describe('getPostBySlug — kích thước ảnh chèn bằng preset editor', ()
       vi
         .fn()
         .mockResolvedValueOnce(new Response(JSON.stringify({ data: [post] })))
-        .mockResolvedValueOnce(new Response('{}', { status: 403 })),
+        .mockResolvedValueOnce(new Response('{}', { status: 403 }))
+        .mockResolvedValueOnce(new Response(JSON.stringify({ data: [] }))),
     );
     const { getPostBySlug } = await loadClient();
     const p = await getPostBySlug('t');

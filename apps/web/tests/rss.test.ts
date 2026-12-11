@@ -10,6 +10,8 @@ const SITE = {
 
 const post = (over: Partial<PostDetail> = {}): PostDetail => ({
   id: '1',
+  language: 'vi',
+  translation: null,
   title: 'P4 <2.8C> & "Radeon"',
   slug: 'p4',
   excerpt: 'Tóm tắt & hơn',

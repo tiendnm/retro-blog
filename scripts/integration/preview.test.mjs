@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { cleanup, makePost, previewToken, pub, withToken } from './lib.mjs';
 
-const ALLOW_POSTS = ['id', 'title', 'slug', 'previous_slugs', 'excerpt', 'body', 'published_at', 'author', 'category', 'cover', 'tags'];
+const ALLOW_POSTS = ['id', 'title', 'slug', 'previous_slugs', 'excerpt', 'body', 'published_at', 'author', 'category', 'cover', 'tags', 'language', 'translation_of'];
 const DENIED = [401, 403];
 let T;
 let draft;

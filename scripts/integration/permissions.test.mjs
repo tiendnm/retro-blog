@@ -7,14 +7,14 @@ import { admin, cleanup, makePost, pub } from './lib.mjs';
 
 // Allowlist Public — hợp đồng bảo mật (services/directus/apply-permissions.sh, docs/05-cms §2).
 const ALLOW = {
-  posts: ['id', 'title', 'slug', 'previous_slugs', 'excerpt', 'body', 'published_at', 'date_updated', 'author', 'category', 'cover', 'tags'],
+  posts: ['id', 'title', 'slug', 'previous_slugs', 'excerpt', 'body', 'published_at', 'date_updated', 'author', 'category', 'cover', 'tags', 'language', 'translation_of'],
   authors: ['id', 'name', 'slug', 'bio', 'avatar'],
-  categories: ['id', 'name', 'slug', 'description'],
-  tags: ['id', 'name', 'slug'],
+  categories: ['id', 'name', 'slug', 'description', 'name_en', 'description_en'],
+  tags: ['id', 'name', 'slug', 'name_en'],
   posts_tags: ['id', 'posts_id', 'tags_id'],
   directus_files: ['id', 'alt', 'width', 'height'],
-  pages: ['id', 'title', 'slug', 'body', 'description', 'sort', 'date_updated'],
-  site_settings: ['site_name', 'description', 'footer_text', 'default_og_image'],
+  pages: ['id', 'title', 'slug', 'body', 'description', 'sort', 'date_updated', 'language', 'translation_of'],
+  site_settings: ['site_name', 'description', 'footer_text', 'default_og_image', 'description_en', 'footer_text_en'],
 };
 
 const keysOf = (rows) => [...new Set([rows].flat().filter(Boolean).flatMap((r) => Object.keys(r)))];

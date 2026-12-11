@@ -29,6 +29,8 @@
 | Liệt kê theo tháng | Trang `/archive/YYYY/MM` | năm + tháng | `PostSummary[]` (hết bài của tháng, mới nhất trước) |
 
 > Chỉ *ý nghĩa logic*; ánh xạ endpoint là việc của [06](./06-api.md). Tag và lưu trữ theo tháng được thêm **additive** (2026-11-01): không đổi thao tác/DTO cũ, chỉ thêm `tags` vào `PostSummary`/`PostDetail`.
+>
+> **Ngôn ngữ (additive, 2026-12-11, [ADR-0018](./adr/0018-multilingual-vi-en.md)):** mọi thao tác liệt kê/lấy theo slug nhận thêm đầu vào *ngôn ngữ* (`vi` mặc định | `en`) và chỉ trả nội dung của ngôn ngữ đó; tên/mô tả Category, Tag, SiteSettings trả theo ngôn ngữ (trống → bản tiếng Việt). `PostSummary`/`PostDetail` thêm `language`; `PostDetail` thêm `translation`.
 
 ## 3. Hình dạng dữ liệu (DTO — logic)
 
@@ -40,6 +42,7 @@
   "id": "…",
   "title": "…",                         // 03c Post.title
   "slug": "…",                          // 03c Post.slug
+  "language": "vi",                     // 03c Post.language — "vi" | "en" (ADR-0018)
   "excerpt": "…",                       // 03c Post.excerpt
   "cover": { "url": "…", "alt": "…" },  // 03c Media (null nếu không có)
   "publishedAt": "…",                   // 03c Post.published_at
@@ -55,6 +58,8 @@
   "id": "…",
   "title": "…",                         // 03c Post.title
   "slug": "…",                          // 03c Post.slug
+  "language": "vi",                     // 03c Post.language — "vi" | "en" (ADR-0018)
+  "translation": { "language": "en", "slug": "…" }, // bản dịch ĐÃ xuất bản (gốc ↔ tiếng Anh); null nếu chưa có
   "excerpt": "…",                       // 03c Post.excerpt (dùng cho SEO description)
   "body": "…",                          // 03c Post.body (rich-text)
   "publishedAt": "…",                   // 03c Post.published_at
