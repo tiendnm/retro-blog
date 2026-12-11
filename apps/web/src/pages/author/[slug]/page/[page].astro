@@ -1,38 +1,25 @@
 ---
-// Trang TÁC GIẢ — TRANG 2+ (SSG). getStaticPaths dùng listPostsByAuthor sẵn có.
+// Trang TÁC GIẢ — TRANG 2+ (SSG).
+// Dùng chung cho /en (ADR-0018): bản tiếng Anh ở src/pages/en/… import trang này; ngôn ngữ lấy từ URL.
 import Base from '../../../../layouts/Base.astro';
 import PostListView from '../../../../components/PostListView.astro';
-import {
-  getAllAuthorSlugs,
-  getAuthorBySlug,
-  getSiteSettings,
-  listPostsByAuthor,
-} from '../../../../lib/directus';
+import { getSiteSettings } from '../../../../lib/directus';
 import { i18nFor } from '../../../../lib/i18n';
+import { authorPagePaths } from '../../../../lib/static-paths';
+import type { PostSummary } from '../../../../lib/types';
 
-export async function getStaticPaths() {
-  const slugs = await getAllAuthorSlugs();
-  const paths = [];
-  for (const slug of slugs) {
-    const { pageInfo } = await listPostsByAuthor(slug, { page: 1 });
-    const totalPages = Math.max(1, Math.ceil(pageInfo.total / pageInfo.pageSize));
-    if (totalPages < 2) continue;
-    const author = await getAuthorBySlug(slug);
-    for (let p = 2; p <= totalPages; p++) {
-      const { items } = await listPostsByAuthor(slug, { page: p });
-      paths.push({
-        params: { slug, page: String(p) },
-        props: { items, currentPage: p, totalPages, authorName: author?.name ?? slug },
-      });
-    }
-  }
-  return paths;
+export const getStaticPaths = () => authorPagePaths('vi');
+
+interface Props {
+  items: PostSummary[];
+  currentPage: number;
+  totalPages: number;
+  authorName: string;
 }
-
-const { siteName } = await getSiteSettings();
 const { slug } = Astro.params;
 const { items, currentPage, totalPages, authorName } = Astro.props;
-const { m, href } = i18nFor(Astro.url);
+const { locale, m, href } = i18nFor(Astro.url);
+const { siteName } = await getSiteSettings(locale);
 ---
 
 <Base

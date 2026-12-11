@@ -15,6 +15,10 @@ export const ui = (locale: Locale): Messages => MESSAGES[locale];
 
 /** Tiện cho component .astro: ngôn ngữ, bộ chữ và hàm dựng link theo URL của trang. */
 export function i18nFor(url: URL) {
-  const locale = localeFromPath(url.pathname);
-  return { locale, m: ui(locale), href: (path: string) => localizePath(path, locale) };
+  // Máy chủ xem trước chạy dưới base `/preview` (astro.preview.config.mjs): bỏ base trước khi xét tiền tố /en.
+  const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
+  const path =
+    base && url.pathname.startsWith(`${base}/`) ? url.pathname.slice(base.length) : url.pathname;
+  const locale = localeFromPath(path);
+  return { locale, m: ui(locale), href: (p: string) => localizePath(p, locale) };
 }

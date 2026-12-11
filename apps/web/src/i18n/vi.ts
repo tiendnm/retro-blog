@@ -13,6 +13,10 @@ export const vi = {
   navSearch: 'Tìm kiếm',
   navMenu: 'Menu',
   themeDark: 'Tối',
+  // Nút chuyển ngôn ngữ: chữ viết bằng NGÔN NGỮ ĐÍCH (vi.ts là chữ hiện trên trang tiếng Anh để về tiếng Việt).
+  langShort: 'VI',
+  langSwitchLabel: 'Đọc bằng tiếng Việt',
+  readInThisLanguage: 'Đọc bản tiếng Việt',
   footerCategoriesLabel: 'Chuyên mục (chân trang)',
   footerCategories: 'Chuyên mục',
   footerLinksLabel: 'Liên kết (chân trang)',

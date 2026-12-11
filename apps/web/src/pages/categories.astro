@@ -1,20 +1,16 @@
 ---
-// Trang CHUYÊN MỤC (tổng hợp) — mọi chuyên mục kèm mô tả và số bài, để độc giả khám phá nội dung theo chủ đề.
-// Route tĩnh; chỉ dùng thin client → DTO.
+// Trang /categories: mọi chuyên mục kèm mô tả và số bài.
+// Dùng chung cho /en (ADR-0018): bản tiếng Anh ở src/pages/en/… import trang này; ngôn ngữ lấy từ URL.
 import Base from '../layouts/Base.astro';
 import { getSiteSettings, listCategoryInfos } from '../lib/directus';
 import { i18nFor } from '../lib/i18n';
 
-const { siteName } = await getSiteSettings();
-const categories = await listCategoryInfos();
-const { m, href } = i18nFor(Astro.url);
+const { locale, m, href } = i18nFor(Astro.url);
+const { siteName } = await getSiteSettings(locale);
+const categories = await listCategoryInfos(locale);
 ---
 
-<Base
-  noindex
-  title={m.categoriesTitle(siteName)}
-  description={m.categoriesDesc(siteName)}
->
+<Base noindex title={m.categoriesTitle(siteName)} description={m.categoriesDesc(siteName)}>
   <h1>{m.navCategories}</h1>
   {
     categories.length === 0 ? (

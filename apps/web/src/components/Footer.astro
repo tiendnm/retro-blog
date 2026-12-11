@@ -4,11 +4,11 @@ import { getSiteSettings, listCategoryInfos, listPageLinks } from '../lib/direct
 import { CONTENT_LICENSE } from '../lib/license';
 import { i18nFor } from '../lib/i18n';
 
-const { siteName, description, footerText } = await getSiteSettings();
-const pages = await listPageLinks();
-const categories = (await listCategoryInfos()).filter((c) => c.count > 0);
+const { locale, m, href } = i18nFor(Astro.url);
+const { siteName, description, footerText } = await getSiteSettings(locale);
+const pages = await listPageLinks(locale);
+const categories = (await listCategoryInfos(locale)).filter((c) => c.count > 0);
 const [mark] = siteName.split(/\s+-\s+/);
-const { m, href } = i18nFor(Astro.url);
 ---
 
 <footer class="site-footer">

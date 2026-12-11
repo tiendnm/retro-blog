@@ -28,10 +28,10 @@ import '@fontsource/vt323/vietnamese-400.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { getSiteSettings } from '../lib/directus';
+import { getSiteSettings, hasPublishedContent } from '../lib/directus';
 import { CF_BEACON_SRC, cfBeaconAttr } from '../lib/analytics';
 import { toOgImage } from '../lib/og-image';
-import { HTML_LANG, OG_LOCALE, i18nFor } from '../lib/i18n';
+import { HTML_LANG, LOCALES, type Locale, OG_LOCALE, i18nFor, localizePath, ui } from '../lib/i18n';
 
 interface Props {
   title: string;
@@ -44,12 +44,42 @@ interface Props {
   noindex?: boolean;
   /** Không chèn beacon đếm lượt xem (bản xem trước, trang tìm kiếm). Tách khỏi noindex: trang danh sách mỏng vẫn cần đếm. */
   noBeacon?: boolean;
+  /**
+   * Đường dẫn (không gồm origin) của CÙNG nội dung ở mỗi ngôn ngữ — ADR-0018. Có đủ hai bản → thẻ hreflang + nút chuyển
+   * ngôn ngữ trỏ thẳng tới bản kia; thiếu → nút chuyển về trang chủ ngôn ngữ kia, không có hreflang.
+   */
+  alternates?: Partial<Record<Locale, string>>;
 }
-const { title, description, image, type = 'website', noindex = false, noBeacon = false } = Astro.props;
+const {
+  title,
+  description,
+  image,
+  type = 'website',
+  noindex = false,
+  noBeacon = false,
+  alternates,
+} = Astro.props;
 const { locale, m, href } = i18nFor(Astro.url);
 
+// Song ngữ (ADR-0018): chỉ bật hreflang/nút chuyển khi đã có bài tiếng Anh xuất bản — trước đó site y như cũ.
+const bilingual = await hasPublishedContent('en');
+const otherLocale: Locale = locale === 'en' ? 'vi' : 'en';
+const pairComplete = !!alternates && LOCALES.every((l) => alternates[l]);
+const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
+const hreflangs = bilingual && pairComplete ? LOCALES.map((l) => ({ lang: HTML_LANG[l], href: abs(alternates![l]!) })) : [];
+// Trang /en dựng sẵn nhưng chưa có bài tiếng Anh nào → không cho lập chỉ mục (không có link nào tới đó, không vào sitemap).
+const robotsNoindex = noindex || (locale !== 'vi' && !bilingual);
+const langSwitch = bilingual
+  ? {
+      href: (pairComplete && alternates![otherLocale]) || localizePath('/', otherLocale),
+      lang: HTML_LANG[otherLocale],
+      label: ui(otherLocale).langSwitchLabel,
+      short: ui(otherLocale).langShort,
+    }
+  : null;
+
 // Cấu hình site từ CMS (ADR-0012; có fallback mặc định).
-const settings = await getSiteSettings();
+const settings = await getSiteSettings(locale);
 const SITE_NAME = settings.siteName;
 // Ảnh chia sẻ mặc định (Sprint 6.5): bài không cover → thẻ share vẫn có ảnh
 // thương hiệu 1200×630 thay vì trống. Ưu tiên ảnh cấu hình trong CMS, fallback asset tĩnh public/.
@@ -79,10 +109,12 @@ const cfBeacon = noBeacon ? null : cfBeaconAttr(process.env.PUBLIC_CF_BEACON_TOK
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {metaDescription && <meta name="description" content={metaDescription} />}
-    {noindex
+    {robotsNoindex
       ? <meta name="robots" content="noindex,follow" />
       : <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />}
     <link rel="canonical" href={canonical} />
+    {hreflangs.map((h) => <link rel="alternate" hreflang={h.lang} href={h.href} />)}
+    {hreflangs.length > 0 && <link rel="alternate" hreflang="x-default" href={abs(alternates!.vi!)} />}
     {/* Favicon: SVG pixel-art (trình duyệt hiện đại) + .ico 32px (dự phòng, cũng là đích của /favicon.ico mặc định) */}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -96,6 +128,7 @@ const cfBeacon = noBeacon ? null : cfBeaconAttr(process.env.PUBLIC_CF_BEACON_TOK
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:locale" content={OG_LOCALE[locale]} />
+    {hreflangs.length > 0 && <meta property="og:locale:alternate" content={OG_LOCALE[otherLocale]} />}
     <meta property="og:title" content={title} />
     {metaDescription && <meta property="og:description" content={metaDescription} />}
     <meta property="og:url" content={canonical} />
@@ -117,7 +150,7 @@ const cfBeacon = noBeacon ? null : cfBeaconAttr(process.env.PUBLIC_CF_BEACON_TOK
   </head>
   <body>
     <a class="skip-link" href="#main">{m.skipLink}</a>
-    <Header />
+    <Header langSwitch={langSwitch} />
     <main id="main">
       <slot />
     </main>

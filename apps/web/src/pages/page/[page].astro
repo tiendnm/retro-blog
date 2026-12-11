@@ -1,25 +1,24 @@
 ---
-// Trang DANH SÁCH — TRANG 2+ (SSG). getStaticPaths dùng listPublishedPosts sẵn có.
+// Trang DANH SÁCH — TRANG 2+ (SSG).
+// Dùng chung cho /en (ADR-0018): bản tiếng Anh ở src/pages/en/… import trang này; ngôn ngữ lấy từ URL.
 import Base from '../../layouts/Base.astro';
 import PostListView from '../../components/PostListView.astro';
-import { getSiteSettings, listCategories, listPublishedPosts } from '../../lib/directus';
+import { getSiteSettings, listCategories } from '../../lib/directus';
 import { i18nFor } from '../../lib/i18n';
+import { latestPagePaths } from '../../lib/static-paths';
+import type { PostSummary } from '../../lib/types';
 
-export async function getStaticPaths() {
-  const { pageInfo } = await listPublishedPosts({ page: 1 });
-  const totalPages = Math.max(1, Math.ceil(pageInfo.total / pageInfo.pageSize));
-  const paths = [];
-  for (let p = 2; p <= totalPages; p++) {
-    const { items } = await listPublishedPosts({ page: p });
-    paths.push({ params: { page: String(p) }, props: { items, currentPage: p, totalPages } });
-  }
-  return paths;
+export const getStaticPaths = () => latestPagePaths('vi');
+
+interface Props {
+  items: PostSummary[];
+  currentPage: number;
+  totalPages: number;
 }
-
-const { siteName } = await getSiteSettings();
-const categories = await listCategories();
 const { items, currentPage, totalPages } = Astro.props;
-const { m, href } = i18nFor(Astro.url);
+const { locale, m, href } = i18nFor(Astro.url);
+const { siteName } = await getSiteSettings(locale);
+const categories = await listCategories(locale);
 ---
 
 <Base

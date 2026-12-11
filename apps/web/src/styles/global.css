@@ -425,6 +425,16 @@ main {
 .theme-toggle[hidden] {
   display: none;
 }
+/* Nút chuyển ngôn ngữ VI/EN (ADR-0018): khung giống nút Sáng/Tối để tách khỏi link điều hướng */
+.site-nav .lang-switch {
+  border: var(--border-width) solid var(--on-ink-muted);
+  padding: var(--space-1) var(--space-3);
+}
+.site-nav .lang-switch:hover,
+.site-nav .lang-switch:focus-visible {
+  border-color: var(--amber);
+  box-shadow: none;
+}
 @media (max-width: 720px) {
   .brand__mark {
     font-size: 2.1rem;
@@ -448,6 +458,13 @@ main {
   .site-nav .theme-toggle {
     margin: var(--space-3) 0 var(--space-2);
     align-self: flex-start;
+  }
+  .site-nav .lang-switch {
+    display: inline-flex;
+    align-self: flex-start;
+    min-height: 32px;
+    margin-top: var(--space-3);
+    padding: var(--space-1) var(--space-3);
   }
   .js .site-header:not(.is-open) .site-nav {
     display: none;
@@ -861,6 +878,11 @@ main {
   line-height: 1.03;
   letter-spacing: -0.02em;
   margin: var(--space-4) 0;
+}
+.post__lang {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
 }
 .post__dek {
   margin: 0 auto var(--space-4);

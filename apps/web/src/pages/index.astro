@@ -1,23 +1,23 @@
 ---
-// Trang DANH SÁCH bài viết — TRANG 1 (page 2+ ở /page/[page]).
-// Chỉ dùng thin client → DTO; KHÔNG gọi Directus trực tiếp.
+// Trang chủ: bài nổi bật + Mới đăng + ô chuyên mục + lưới bài. Chỉ dùng thin client → DTO.
+// Dùng chung cho /en (ADR-0018): bản tiếng Anh ở src/pages/en/… import trang này; ngôn ngữ lấy từ URL.
 import Base from '../layouts/Base.astro';
 import PostListView from '../components/PostListView.astro';
 import { getSiteSettings, listCategoryInfos, listPublishedPosts } from '../lib/directus';
-import { buildWebSiteJsonLd, serializeJsonLd } from '../lib/json-ld';
 import { i18nFor } from '../lib/i18n';
+import { buildWebSiteJsonLd, serializeJsonLd } from '../lib/json-ld';
 
-const { siteName, description } = await getSiteSettings();
-const { m, href } = i18nFor(Astro.url);
+const { locale, m, href } = i18nFor(Astro.url);
+const { siteName, description } = await getSiteSettings(locale);
 const webSiteScript = Astro.site
-  ? serializeJsonLd(buildWebSiteJsonLd(siteName, new URL(href('/'), Astro.site).href, description))
+  ? serializeJsonLd(buildWebSiteJsonLd(siteName, new URL(href('/'), Astro.site).href, description, locale))
   : null;
-const categoryInfos = await listCategoryInfos();
-const { items, pageInfo } = await listPublishedPosts({ page: 1 });
+const categoryInfos = await listCategoryInfos(locale);
+const { items, pageInfo } = await listPublishedPosts({ page: 1, locale });
 const totalPages = Math.max(1, Math.ceil(pageInfo.total / pageInfo.pageSize));
 ---
 
-<Base title={m.homeTitle(siteName)} description={description}>
+<Base title={m.homeTitle(siteName)} description={description} alternates={{ vi: '/', en: '/en' }}>
   {webSiteScript && <script slot="head" type="application/ld+json" is:inline set:html={webSiteScript} />}
   <PostListView
     heading={m.latestPosts}

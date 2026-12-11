@@ -5,34 +5,69 @@
 //   `noindex,follow` (Base.astro) — KHÔNG chặn trong robots.txt để bot còn đọc được thẻ noindex.
 // `<lastmod>`: bài = date_updated (rơi về published_at nếu chưa sửa lần nào); trang chủ = lastmod mới nhất. Chuyên mục không gắn lastmod.
 // Nguồn URL: thin client sẵn có (KHÔNG đổi hợp đồng). Địa chỉ tuyệt đối lấy từ `site` (= PUBLIC_SITE_URL).
+// Song ngữ (ADR-0018): khi đã có bài tiếng Anh, thêm bản /en và xhtml:link hreflang cho mỗi cặp (cùng tập với <head>).
 import type { APIRoute } from 'astro';
-import { listPostSitemapEntries, listCategoryInfos, listPageLinks } from '../lib/directus';
+import {
+  getTranslationPairs,
+  hasPublishedContent,
+  listCategoryInfos,
+  listPageLinks,
+  listPostSitemapEntries,
+} from '../lib/directus';
+import { HTML_LANG, LOCALES, type Locale, localizePath } from '../lib/i18n';
 import { isCategoryIndexable } from '../lib/indexing';
 import { buildSitemapXml, type SitemapEntry } from '../lib/sitemap';
+import type { PostTranslation } from '../lib/types';
 
 export const GET: APIRoute = async ({ site }) => {
   const base = (site?.href ?? 'http://localhost:4321/').replace(/\/$/, '');
-  const [posts, categories, pages] = await Promise.all([
-    listPostSitemapEntries(),
-    listCategoryInfos(),
-    listPageLinks(),
-  ]);
+  const locales: Locale[] = (await hasPublishedContent('en')) ? [...LOCALES] : ['vi'];
+  const pairs: Map<string, PostTranslation> =
+    locales.length > 1 ? await getTranslationPairs() : new Map();
+  const both = (path: string) =>
+    locales.length > 1
+      ? [
+          ...LOCALES.map((l) => ({ hreflang: HTML_LANG[l], href: base + localizePath(path, l) })),
+          { hreflang: 'x-default', href: base + path },
+        ]
+      : undefined;
 
-  // Danh sách đã sắp mới nhất trước → bài đầu có ngày là bài mới nhất.
-  const lastmodOf = (p: (typeof posts)[number]) => p.updatedAt ?? p.publishedAt;
-  const newest = posts.map(lastmodOf).filter(Boolean).sort().at(-1) ?? null;
+  const entries: SitemapEntry[] = [];
+  for (const locale of locales) {
+    const [posts, categories, pages] = await Promise.all([
+      listPostSitemapEntries(locale),
+      listCategoryInfos(locale),
+      listPageLinks(locale),
+    ]);
+    // Danh sách đã sắp mới nhất trước → bài đầu có ngày là bài mới nhất.
+    const lastmodOf = (p: (typeof posts)[number]) => p.updatedAt ?? p.publishedAt;
+    const newest = posts.map(lastmodOf).filter(Boolean).sort().at(-1) ?? null;
+    const loc = (path: string) => base + localizePath(path, locale);
 
-  const entries: SitemapEntry[] = [
-    { path: '/', lastmod: newest },
-    ...posts.map((p) => ({ path: `/posts/${p.slug}`, lastmod: lastmodOf(p) })),
-    ...categories
-      .filter((c) => isCategoryIndexable(c.count))
-      .map((c) => ({ path: `/category/${c.slug}`, lastmod: undefined })),
-    ...pages.map((p) => ({ path: `/${p.slug}`, lastmod: undefined })),
-  ].map(({ path, lastmod }: { path: string; lastmod?: string | null }) => ({
-    loc: base + path,
-    lastmod,
-  }));
+    entries.push({ loc: loc('/'), lastmod: newest, alternates: both('/') });
+    for (const p of posts) {
+      const self = localizePath(`/posts/${p.slug}`, locale);
+      const tr = pairs.get(p.id);
+      const other = tr ? localizePath(`/posts/${tr.slug}`, tr.language) : null;
+      const viPath = locale === 'vi' ? self : other;
+      entries.push({
+        loc: base + self,
+        lastmod: lastmodOf(p),
+        alternates:
+          tr && other && viPath
+            ? [
+                { hreflang: HTML_LANG[locale], href: base + self },
+                { hreflang: HTML_LANG[tr.language], href: base + other },
+                { hreflang: 'x-default', href: base + viPath },
+              ]
+            : undefined,
+      });
+    }
+    for (const c of categories.filter((x) => isCategoryIndexable(x.count))) {
+      entries.push({ loc: loc(`/category/${c.slug}`), alternates: both(`/category/${c.slug}`) });
+    }
+    for (const p of pages) entries.push({ loc: loc(`/${p.slug}`) });
+  }
 
   return new Response(buildSitemapXml(entries), {
     headers: { 'Content-Type': 'application/xml; charset=utf-8' },

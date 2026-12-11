@@ -2,17 +2,21 @@
 // Trang TĨNH do Editor quản lý trong CMS (collection `pages`: Giới thiệu, Liên hệ, Chính sách riêng tư…) tại /<slug>.
 // Route động nằm sau mọi route tĩnh có sẵn (posts, search, rss.xml…) nên không đè được chúng; slug trùng đường dẫn có sẵn
 // bị loại ở listPageLinks (RESERVED_PAGE_SLUGS). SSG: chỉ trang published tại thời điểm build (Public tự lọc status).
+// Dùng chung cho /en (ADR-0018): bản tiếng Anh ở src/pages/en/… import trang này; ngôn ngữ lấy từ URL.
 import Base from '../layouts/Base.astro';
-import { getPageBySlug, getSiteSettings, listPageLinks } from '../lib/directus';
+import { getPageBySlug, getSiteSettings } from '../lib/directus';
+import { i18nFor } from '../lib/i18n';
+import { cmsPagePaths } from '../lib/static-paths';
 
-export async function getStaticPaths() {
-  return (await listPageLinks()).map(({ slug }) => ({ params: { slug } }));
-}
+export const getStaticPaths = () => cmsPagePaths('vi');
+
+// Không có props (dữ liệu lấy theo slug); khai báo để bản /en dùng lại trang này như component.
+type Props = Record<string, never>;
 
 const { slug } = Astro.params;
-const { siteName } = await getSiteSettings();
-const page = await getPageBySlug(slug!);
-// getStaticPaths chỉ sinh slug hợp lệ ⇒ nhánh này chỉ là chốt an toàn khi build.
+const { locale } = i18nFor(Astro.url);
+const { siteName } = await getSiteSettings(locale);
+const page = await getPageBySlug(slug!, locale);
 if (!page) throw new Error(`Không tìm thấy trang đã xuất bản: ${slug}`);
 ---
 

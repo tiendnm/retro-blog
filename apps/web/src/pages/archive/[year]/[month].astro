@@ -1,32 +1,28 @@
 ---
 // Trang LƯU TRỮ THEO THÁNG (/archive/YYYY/MM). Route tĩnh dựng từ các tháng có bài.
 // Một trang liệt kê hết bài của tháng (không phân trang — một tháng hiếm khi quá vài chục bài).
+// Dùng chung cho /en (ADR-0018): bản tiếng Anh ở src/pages/en/… import trang này; ngôn ngữ lấy từ URL.
 import Base from '../../../layouts/Base.astro';
 import PostListView from '../../../components/PostListView.astro';
-import { getArchiveMonths, getSiteSettings, listPostsByMonth } from '../../../lib/directus';
+import { getSiteSettings, listPostsByMonth } from '../../../lib/directus';
 import { monthLabel, monthPath } from '../../../lib/archive';
 import { i18nFor } from '../../../lib/i18n';
+import { archiveMonthPaths } from '../../../lib/static-paths';
 
-export async function getStaticPaths() {
-  const months = await getArchiveMonths();
-  return months.map((m) => ({
-    params: { year: String(m.year), month: String(m.month).padStart(2, '0') },
-    props: { year: m.year, month: m.month },
-  }));
+export const getStaticPaths = () => archiveMonthPaths('vi');
+
+interface Props {
+  year: number;
+  month: number;
 }
-
 const { year, month } = Astro.props;
-const { siteName } = await getSiteSettings();
-const items = await listPostsByMonth(year, month);
 const { locale, m, href } = i18nFor(Astro.url);
+const { siteName } = await getSiteSettings(locale);
+const items = await listPostsByMonth(year, month, locale);
 const label = monthLabel(year, month, locale);
 ---
 
-<Base
-  noindex
-  title={m.archiveMonthTitle(label, siteName)}
-  description={m.archiveMonthDesc(label, siteName)}
->
+<Base noindex title={m.archiveMonthTitle(label, siteName)} description={m.archiveMonthDesc(label, siteName)}>
   <p class="meta"><a href={href('/archive')}>{m.archiveBack}</a></p>
   <PostListView
     heading={label}

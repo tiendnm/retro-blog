@@ -85,6 +85,7 @@ describe('buildPostJsonLd', () => {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
       headline: 'Máy Apple II',
+      inLanguage: 'vi',
       description: 'Tóm tắt',
       datePublished: '2026-10-01T00:00:00.000Z',
       dateModified: '2026-10-01T00:00:00.000Z',

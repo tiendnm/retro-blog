@@ -1,0 +1,9 @@
+---
+// Bản tiếng Anh (ADR-0018): dùng lại trang tiếng Việt; ngôn ngữ suy ra từ tiền tố /en của URL.
+import Page from '../../tag/[slug].astro';
+import { tagPaths } from '../../../lib/static-paths';
+
+export const getStaticPaths = () => tagPaths('en');
+---
+
+<Page />

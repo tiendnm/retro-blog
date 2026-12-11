@@ -5,8 +5,8 @@ import Base from '../layouts/Base.astro';
 import { getSiteSettings } from '../lib/directus';
 import { i18nFor } from '../lib/i18n';
 
-const { siteName } = await getSiteSettings();
-const { m, href } = i18nFor(Astro.url);
+const { locale, m, href } = i18nFor(Astro.url);
+const { siteName } = await getSiteSettings(locale);
 ---
 
 <Base title={m.notFoundTitle(siteName)} description={m.notFoundDesc}>

@@ -406,6 +406,11 @@ function listTranslationRows(): Promise<TranslationRow[]> {
   return p;
 }
 
+/** Đã có bài xuất bản bằng `locale` chưa (bật hreflang/nút chuyển ngôn ngữ khi tiếng Anh có bài đầu tiên). */
+export async function hasPublishedContent(locale: Locale): Promise<boolean> {
+  return (await listTranslationRows()).some((r) => r.language === locale);
+}
+
 /** Cặp bản dịch của mọi bài đã xuất bản (sitemap, hreflang). */
 export async function getTranslationPairs(): Promise<Map<string, PostTranslation>> {
   return buildTranslationPairs(await listTranslationRows());

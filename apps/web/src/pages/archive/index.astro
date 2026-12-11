@@ -1,21 +1,18 @@
 ---
-// Trang LƯU TRỮ — liệt kê các tháng có bài, nhóm theo năm. Route tĩnh; chỉ dùng thin client → DTO.
+// Trang /archive: các tháng có bài, nhóm theo năm.
+// Dùng chung cho /en (ADR-0018): bản tiếng Anh ở src/pages/en/… import trang này; ngôn ngữ lấy từ URL.
 import Base from '../../layouts/Base.astro';
 import { getArchiveMonths, getSiteSettings } from '../../lib/directus';
 import { monthLabel, monthPath } from '../../lib/archive';
 import { i18nFor } from '../../lib/i18n';
 
-const { siteName } = await getSiteSettings();
-const months = await getArchiveMonths();
-const years = [...new Set(months.map((m) => m.year))];
 const { locale, m: t, href } = i18nFor(Astro.url);
+const { siteName } = await getSiteSettings(locale);
+const months = await getArchiveMonths(locale);
+const years = [...new Set(months.map((m) => m.year))];
 ---
 
-<Base
-  noindex
-  title={t.archiveTitle(siteName)}
-  description={t.archiveDesc(siteName)}
->
+<Base noindex title={t.archiveTitle(siteName)} description={t.archiveDesc(siteName)}>
   <h1>{t.archiveHeading}</h1>
   {
     months.length === 0 ? (

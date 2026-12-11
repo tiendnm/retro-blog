@@ -154,3 +154,85 @@ describe('tên/mô tả theo ngôn ngữ', () => {
     expect(String(f.mock.calls[0][0])).not.toContain('_en');
   });
 });
+
+describe('SEO song ngữ (hàm thuần)', async () => {
+  const { buildPostJsonLd, buildWebSiteJsonLd } = await import('../src/lib/json-ld');
+  const { buildRss } = await import('../src/lib/rss');
+  const { buildSitemapXml } = await import('../src/lib/sitemap');
+  const { buildSearchIndex } = await import('../src/lib/search-index');
+  const post = {
+    id: 'e1',
+    title: 'Woodgrain 486',
+    slug: 'woodgrain-486',
+    language: 'en' as const,
+    translation: { language: 'vi' as const, slug: 'dan-486' },
+    excerpt: null,
+    body: '<p>Hi</p>',
+    publishedAt: '2026-12-09T00:00:00Z',
+    author: { name: 'Tien', slug: 'tien', avatar: null },
+    category: null,
+    cover: null,
+    tags: [],
+  };
+
+  it('JSON-LD bản dịch: inLanguage en, translationOfWork, link tác giả /en', () => {
+    const ld = buildPostJsonLd(post, {
+      site: new URL('https://x.test'),
+      siteName: 'S',
+      imageAbs: 'https://x.test/i.png',
+      pageUrl: 'https://x.test/en/posts/woodgrain-486',
+      translationUrl: 'https://x.test/posts/dan-486',
+    });
+    expect(ld.inLanguage).toBe('en');
+    expect(ld).toMatchObject({
+      translationOfWork: { '@id': 'https://x.test/posts/dan-486' },
+      author: { url: 'https://x.test/en/author/tien' },
+    });
+    expect(ld).not.toHaveProperty('workTranslation');
+    expect(buildWebSiteJsonLd('S', 'https://x.test/en', null, 'en').inLanguage).toBe('en');
+  });
+
+  it('RSS tiếng Anh: language en, link /en/posts, self /en/rss.xml', () => {
+    const xml = buildRss({ base: 'https://x.test', name: 'S', description: 'D', locale: 'en' }, [
+      post,
+    ]);
+    expect(xml).toContain('<language>en</language>');
+    expect(xml).toContain('<link>https://x.test/en/</link>');
+    expect(xml).toContain('<link>https://x.test/en/posts/woodgrain-486</link>');
+    expect(xml).toContain('href="https://x.test/en/rss.xml"');
+    expect(xml).toContain('Content licensed under');
+  });
+
+  it('sitemap: xhtml:link chỉ khi có alternate', () => {
+    expect(buildSitemapXml([{ loc: 'https://x.test/' }])).not.toContain('xmlns:xhtml');
+    const xml = buildSitemapXml([
+      {
+        loc: 'https://x.test/',
+        alternates: [
+          { hreflang: 'vi', href: 'https://x.test/' },
+          { hreflang: 'en', href: 'https://x.test/en' },
+        ],
+      },
+    ]);
+    expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+    expect(xml).toContain('<xhtml:link rel="alternate" hreflang="en" href="https://x.test/en"/>');
+  });
+
+  it('chỉ mục tìm kiếm tiếng Anh trỏ /en/posts', () => {
+    const [e] = buildSearchIndex(
+      [
+        {
+          title: 'T',
+          slug: 's',
+          excerpt: null,
+          body: null,
+          publishedAt: null,
+          categoryName: null,
+          tagNames: [],
+        },
+      ],
+      'en',
+    );
+    expect(e.u).toBe('/en/posts/s');
+  });
+});
