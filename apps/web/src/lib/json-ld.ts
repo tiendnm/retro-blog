@@ -1,5 +1,6 @@
 // JSON-LD BlogPosting của trang bài viết (tách ra từ posts/[slug].astro để test được; hành vi giữ nguyên).
 // Chỉ dùng field DTO sẵn có, không đổi kiến trúc (R3).
+import { CONTENT_LICENSE } from './license';
 import type { PostDetail } from './types';
 
 export interface JsonLdContext {
@@ -35,6 +36,7 @@ export function buildPostJsonLd(
     image: imageAbs,
     mainEntityOfPage: pageUrl,
     publisher: { '@type': 'Organization', name: siteName },
+    license: CONTENT_LICENSE.url,
   };
 }
 
