@@ -44,3 +44,4 @@
 | [0015](./0015-cloudflare-tunnel-ingress.md) | Cloudflare Tunnel làm đường vào (server tại nhà) | **Accepted** |
 | [0016](./0016-rebuild-receiver-in-web-container.md) | Webhook rebuild chạy trong container `web` (thay một phần ADR-0008) | **Accepted** |
 | [0017](./0017-ops-services-in-compose.md) | Backup + healthcheck trong compose (service `ops`), vận hành bằng user triển khai | **Accepted** |
+| [0018](./0018-multilingual-vi-en.md) | Song ngữ Việt–Anh: tiếng Anh dưới `/en`, bản dịch là bài riêng | **Accepted** |
