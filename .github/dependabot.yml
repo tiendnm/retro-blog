@@ -12,6 +12,10 @@ updates:
     directories: [/apps/web, /e2e]
     schedule: { interval: weekly, day: monday, time: "05:00", timezone: Asia/Ho_Chi_Minh }
     open-pull-requests-limit: 5
+    # TypeScript 7: `astro check` chưa hỗ trợ (PR #40 đỏ CI, đóng 2026-12-14) → bỏ qua major cho tới khi Astro hỗ trợ.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
