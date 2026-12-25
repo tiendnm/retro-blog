@@ -13,6 +13,8 @@
 - [x] **Giai đoạn 3 — Content Model:** `posts`/`pages` thêm `language`, `translation_of`; `categories` thêm `name_en`, `description_en`; `tags` thêm `name_en`; `site_settings` thêm `description_en`, `footer_text_en`. Snapshot, quyền Public, API Contract, `directus.ts` (tham số `locale`, mặc định `vi`), test tích hợp. Apply prod chờ Product.
 - [x] **Giai đoạn 4 — Trang `/en` + SEO + nút chuyển:** route tiếng Anh dùng chung view với tiếng Việt; `hreflang`, sitemap alternate, `/en/rss.xml`, JSON-LD, `/en/search-index.json`; nút VI/EN; axe, Lighthouse, check-site, Playwright; ảnh chụp và *Changed / Unchanged / Product should verify*.
 - [ ] **Giai đoạn 5 — Dịch và đăng:** dịch toàn bộ bài đã đăng + trang Giới thiệu; bật nút chuyển; cập nhật quy trình viết/đăng bài để mỗi bài mới có bản tiếng Anh; gửi sitemap lên Search Console (Product).
+  - Đã xong (kiểm trên production 2026-12-26): 6 bài + 3 trang tĩnh có bản `/en`, nút VI/EN hiện, sitemap có URL tiếng Anh; đã đối chiếu 6 bản dịch với bản gốc (bổ sung một mục nguồn thiếu ở bài Pentium 4).
+  - Còn: đưa bước dịch vào quy trình viết/đăng bài; gửi sitemap lên Search Console (Product).
 
 ## Ngoài phạm vi / Backlog
 - Ngôn ngữ thứ ba; dịch tự động khi lưu; đồng bộ tự động khi sửa bản gốc.
