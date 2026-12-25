@@ -18,9 +18,9 @@ const sub = rest.join(' - ');
 
 <header class="site-header">
   <div class="site-header__inner">
-    <a class="brand" href={href('/')} aria-label={[mark, ...rest].join(' ')}>
-      <span class="brand__mark" aria-hidden="true">{mark.toUpperCase()}</span>
-      {sub && <span class="brand__sub" aria-hidden="true">{sub.toLowerCase()}<span class="brand__cursor">_</span></span>}
+    <a class="brand" href={href('/')}>
+      <span class="brand__mark">{mark.toUpperCase()}</span>
+      {sub && <span class="brand__sub">{sub.toLowerCase()}<span class="brand__cursor" aria-hidden="true">_</span></span>}
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
       <span aria-hidden="true">☰</span> {m.navMenu}
