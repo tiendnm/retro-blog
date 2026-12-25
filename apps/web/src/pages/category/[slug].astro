@@ -33,6 +33,7 @@ const totalPages = Math.max(1, Math.ceil(pageInfo.total / pageInfo.pageSize));
   title={`${category.name} — ${siteName}`}
   description={m.categoryDesc(category.name, siteName)}
   alternates={{ vi: `/category/${slug}`, en: `/en/category/${slug}` }}
+  feed={{ title: `${category.name} — ${siteName} — RSS`, href: href(`/category/${slug}/rss.xml`) }}
 >
   <PostListView
     heading={m.categoryHeading(category.name)}

@@ -67,6 +67,8 @@ export const en: Messages = {
   categoryPagedDesc: (name: string, page: number, site: string) =>
     `Posts in the ${name} category on ${site} — Page ${page}.`,
   categoryEmpty: 'No posts in this category yet.',
+  tagsTitle: (site: string) => `Tags — ${site}`,
+  tagsDesc: (site: string) => `All tags on ${site}.`,
   tagHeading: (name: string) => `Tag: #${name}`,
   tagDesc: (name: string, site: string) => `Posts tagged ${name} on ${site}.`,
   tagPagedTitle: (name: string, page: number, site: string) => `#${name} — Page ${page} — ${site}`,

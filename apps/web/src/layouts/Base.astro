@@ -49,6 +49,8 @@ interface Props {
    * ngôn ngữ trỏ thẳng tới bản kia; thiếu → nút chuyển về trang chủ ngôn ngữ kia, không có hreflang.
    */
   alternates?: Partial<Record<Locale, string>>;
+  /** Feed riêng của trang (vd chuyên mục), ngoài feed chung của site. */
+  feed?: { title: string; href: string };
 }
 const {
   title,
@@ -58,6 +60,7 @@ const {
   noindex = false,
   noBeacon = false,
   alternates,
+  feed,
 } = Astro.props;
 const { locale, m, href } = i18nFor(Astro.url);
 
@@ -123,6 +126,7 @@ const cfBeacon = noBeacon ? null : cfBeaconAttr(process.env.PUBLIC_CF_BEACON_TOK
     <meta name="theme-color" content="#17161b" />
     {/* Autodiscovery: trình đọc RSS tự tìm feed từ bất kỳ trang nào */}
     <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} — RSS`} href={href('/rss.xml')} />
+    {feed && <link rel="alternate" type="application/rss+xml" title={feed.title} href={feed.href} />}
 
     {/* OpenGraph — link chia sẻ (Facebook/Zalo/…) hiển thị đẹp */}
     <meta property="og:type" content={type} />

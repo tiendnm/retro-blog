@@ -13,6 +13,9 @@ export interface FeedSite {
   description: string;
   /** Ngôn ngữ của feed (ADR-0018); mặc định tiếng Việt (/rss.xml). */
   locale?: Locale;
+  /** Feed con (vd chuyên mục): đường dẫn trang và của chính feed, chưa gắn tiền tố ngôn ngữ. */
+  pagePath?: string;
+  feedPath?: string;
 }
 
 export const xmlEscape = (s: string): string =>
@@ -54,7 +57,7 @@ function itemXml(post: PostDetail, site: FeedSite): string {
 export function buildRss(site: FeedSite, posts: PostDetail[]): string {
   const newest = posts.find((p) => p.publishedAt)?.publishedAt;
   const locale = site.locale ?? DEFAULT_LOCALE;
-  const home = localizePath('/', locale);
+  const home = localizePath(site.pagePath ?? '/', locale);
   const copyright =
     locale === 'en'
       ? `Content licensed under ${CONTENT_LICENSE.name} — ${CONTENT_LICENSE.url}`
@@ -63,11 +66,11 @@ export function buildRss(site: FeedSite, posts: PostDetail[]): string {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>${xmlEscape(site.name)}</title>
-    <link>${xmlEscape(site.base)}${home === '/' ? '/' : `${home}/`}</link>
+    <link>${xmlEscape(site.base)}${home === '/' ? '/' : site.pagePath ? home : `${home}/`}</link>
     <description>${xmlEscape(site.description)}</description>
     <language>${HTML_LANG[locale]}</language>
     <copyright>${xmlEscape(copyright)}</copyright>
-    <atom:link href="${xmlEscape(site.base)}${localizePath('/rss.xml', locale)}" rel="self" type="application/rss+xml" />${newest ? `\n    <lastBuildDate>${rfc822(newest)}</lastBuildDate>` : ''}
+    <atom:link href="${xmlEscape(site.base)}${localizePath(site.feedPath ?? '/rss.xml', locale)}" rel="self" type="application/rss+xml" />${newest ? `\n    <lastBuildDate>${rfc822(newest)}</lastBuildDate>` : ''}
 ${posts.map((p) => itemXml(p, site)).join('\n')}
   </channel>
 </rss>

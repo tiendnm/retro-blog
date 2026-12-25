@@ -127,6 +127,13 @@ h3 {
   line-height: var(--leading-tight);
   letter-spacing: -0.01em;
 }
+/* Từ/chuỗi rất dài trong tiêu đề không được đẩy trang cuộn ngang (UI-1). */
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+}
+
 h1 {
   font-size: var(--text-3xl);
   margin: 0 0 var(--space-4);

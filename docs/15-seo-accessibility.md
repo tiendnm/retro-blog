@@ -60,7 +60,7 @@
 
 - [x] `sitemap.xml` tự sinh — endpoint canonical-only _(S5-P2)_
 - [x] `robots.txt` — endpoint trỏ sitemap tuyệt đối _(S5-P2)_
-- [x] RSS feed `/rss.xml` — RSS 2.0, FR-R5 [01](./01-requirements.md) _(2026-11-01; chỉ feed toàn site, chưa có feed theo chuyên mục; Atom không làm)_
+- [x] RSS feed `/rss.xml` — RSS 2.0, FR-R5 [01](./01-requirements.md) _(2026-11-01; feed toàn site + feed theo chuyên mục `/category/<slug>/rss.xml` (2026-12-26); Atom không làm)_
 
 ## A5. Social & Sharing
 
