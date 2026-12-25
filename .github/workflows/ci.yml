@@ -48,6 +48,11 @@ jobs:
       - name: Build máy chủ xem trước (SSR)
         run: pnpm exec astro build --config astro.preview.config.mjs
       # Test hạ tầng (webhook rebuild) — Node thuần, không cần cài deps.
+      - name: Image production build được (web, preview, ops)
+        run: |
+          docker build -q apps/web
+          docker build -q -f apps/web/Dockerfile.preview apps/web
+          docker build -q services/ops
       - name: Compose config hợp lệ (prod + tunnel)
         working-directory: .
         run: docker compose --env-file .env.production.example config -q
