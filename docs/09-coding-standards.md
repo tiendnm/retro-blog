@@ -52,7 +52,7 @@ docs/                tài liệu (README.md điều hướng; adr/, sprints/, re
 - **Style:** thụt 2 space · nháy đơn · semicolons luôn có · trailing comma `all` · lineWidth 100.
 - **Scripts** (`apps/web`): `pnpm lint` (Biome lint) · `pnpm format` (ghi) · `pnpm format:check` (kiểm, dùng ở CI) · `pnpm typecheck` (astro check).
 - **Rule tắt có chủ đích:** `complexity/noImportantStyles` — cho phép `!important` hợp lệ trong reset `prefers-reduced-motion` (a11y).
-- **Giới hạn hiện tại:** Biome **chưa** định dạng file `.astro` (13 file) → `.astro` chỉ được **type-check** qua `astro check`; lint `services/*.mjs` là follow-up (xem Deferred Backlog Sprint 7).
+- **Giới hạn hiện tại:** Biome **chưa** định dạng file `.astro` (13 file) → `.astro` chỉ được **type-check** qua `astro check`; script Node ngoài `apps/web` (`services/`, `scripts/`, `e2e/`) được lint ở CI bằng cấu hình `tools/biome-scripts`.
 
 ## 5. TypeScript / Kiểu dữ liệu
 

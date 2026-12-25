@@ -48,6 +48,10 @@ jobs:
       - name: Build máy chủ xem trước (SSR)
         run: pnpm exec astro build --config astro.preview.config.mjs
       # Test hạ tầng (webhook rebuild) — Node thuần, không cần cài deps.
+      # Biome của apps/web không bao các script Node ở ngoài → lint riêng bằng cấu hình tools/biome-scripts.
+      - name: Lint script Node (services, scripts, e2e)
+        working-directory: ./
+        run: apps/web/node_modules/.bin/biome lint --error-on-warnings --config-path=tools/biome-scripts services scripts e2e/*.mjs e2e/tests
       - name: Image production build được (web, preview, ops)
         working-directory: .
         run: |

@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeRng } from './rng.mjs';
-import { slugify, pad2 } from './model.mjs';
+import { pad2 } from './model.mjs';
 import { CATEGORIES, AUTHORS } from './taxonomy.mjs';
 import { normalCount } from './profiles.mjs';
 import * as edgeSet from './sets/edge.mjs';
@@ -34,7 +34,10 @@ function parseArgs(argv) {
   const a = { set: 'normal', profile: 'small', seed: 42, content: 'static', cover: 'none' };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
-    if (k.startsWith('--')) a[k.slice(2)] = argv[i + 1], i++;
+    if (k.startsWith('--')) {
+      a[k.slice(2)] = argv[i + 1];
+      i++;
+    }
   }
   a.seed = Number(a.seed);
   return a;
@@ -62,7 +65,8 @@ function buildSkeleton(count) {
   for (let i = 0; i < count; i++) {
     const catKey = wheel[i % wheel.length];
     const cat = CATEGORIES.find((c) => c.key === catKey);
-    const seq = (seqByCat[catKey] = (seqByCat[catKey] ?? 0) + 1);
+    const seq = (seqByCat[catKey] ?? 0) + 1;
+    seqByCat[catKey] = seq;
     const draft = isDraft(i);
     posts.push({
       key: `normal-${pad2(i + 1)}`,

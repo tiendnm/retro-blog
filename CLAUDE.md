@@ -69,7 +69,7 @@ Production: `./scripts/deploy-home.sh` (lần đầu), `./scripts/update.sh [--w
 
 ## Quy ước
 
-- Biome là nguồn sự thật cho style (`apps/web/biome.json`): 2 space, nháy đơn, semicolon, trailing comma `all`, lineWidth 100. Biome **chưa** format `.astro` (chỉ `astro check`) và chưa lint `services/*.mjs`.
+- Biome là nguồn sự thật cho style (`apps/web/biome.json`): 2 space, nháy đơn, semicolon, trailing comma `all`, lineWidth 100. Biome **chưa** format `.astro` (chỉ `astro check`) ; script Node ngoài `apps/web` lint bằng `apps/web/node_modules/.bin/biome lint --config-path=tools/biome-scripts services scripts e2e/*.mjs e2e/tests`.
 - Tên: component PascalCase; module trong `src/lib` kebab-case; test `tên-module.test.ts` đặt ở `apps/web/tests/`; script CLI kebab-case `.mjs`/`.sh`.
 - Script shell phải qua `shellcheck -S warning` (CI); script Node thuần `.mjs`, không phụ thuộc ngoài.
 - Thay đổi ảnh hưởng trang xuất ra không được làm hỏng axe (0 serious/critical) hay ngân sách Lighthouse. Sửa docs phải giữ `pnpm docs:check` xanh.
