@@ -20,6 +20,9 @@ import { ensureWatermarked, watermarkCacheDir, watermarkEnabled } from '../src/l
 const ID = '0395f0bc-28db-418e-8373-c837862669e7';
 const ID2 = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
+// Windows: libvips giữ file đã đọc trong cache → không xoá được thư mục tạm (EBUSY).
+sharp.cache(false);
+
 describe('watermark — font pixel & SVG', () => {
   it('trải đủ chữ, bỏ ký tự không có trong font', () => {
     const { cols, rows, runs } = pixelRuns(WATERMARK_TEXT);
@@ -105,7 +108,7 @@ describe('watermark-build', () => {
   it('thư mục cache: biến môi trường > /out > node_modules/.cache', () => {
     expect(watermarkCacheDir({ WATERMARK_CACHE_DIR: '/c' }, true)).toBe('/c');
     expect(watermarkCacheDir({}, true)).toBe('/out/.cache/watermark');
-    expect(watermarkCacheDir({}, false)).toMatch(/node_modules\/\.cache\/watermark$/);
+    expect(watermarkCacheDir({}, false)).toMatch(/node_modules[\\/]\.cache[\\/]watermark$/);
   });
 
   it('sinh đủ các cỡ webp có watermark, tải gốc một lần, lần sau dùng cache', async () => {
