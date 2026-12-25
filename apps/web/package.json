@@ -37,7 +37,10 @@
   },
   "pnpm": {
     "overrides": {
-      "fast-uri": ">=3.1.9 <4"
+      "fast-uri": ">=3.1.9 <4",
+      "svgo>css-select": "^7.0.0",
+      "svgo>css-what": "^8.1.0",
+      "esbuild": ">=0.28.1 <0.29"
     }
   }
 }
