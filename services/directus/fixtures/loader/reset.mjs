@@ -6,7 +6,7 @@ import { parseArgs, resolveSets, readManifest, DEFAULT_BASE } from './common.mjs
 /** Xoá toàn bộ item của 1 manifest theo slug (posts → authors/categories; covers theo filename). */
 export async function resetManifest(client, manifest) {
   const { api } = client;
-  let removed = { posts: 0, authors: 0, categories: 0, files: 0 };
+  const removed = { posts: 0, authors: 0, categories: 0, files: 0 };
 
   const delBySlug = async (coll, slug) => {
     const res = await api('GET', `/items/${coll}?filter[slug][_eq]=${encodeURIComponent(slug)}&fields=id&limit=-1`);

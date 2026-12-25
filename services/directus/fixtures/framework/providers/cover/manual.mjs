@@ -5,6 +5,6 @@ export const name = 'manual';
 /** @param {{key:string,categoryKey:string|null}} skeleton @param {object} [map] */
 export function resolveCover(skeleton, map = {}) {
   const m = map[skeleton.key];
-  if (!m || !m.path) return null;
+  if (!m?.path) return null;
   return { source: 'manual', pathOrPrompt: m.path, alt: m.alt ?? '' };
 }
