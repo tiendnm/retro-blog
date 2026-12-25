@@ -10,7 +10,7 @@
 #   source/deps. Tách sạch "image tái lập" khỏi "nội dung động".
 # Serve: do Caddy (service riêng, ADR-0007) — nên KHÔNG cần runtime-server stage.
 
-FROM node:26.15.1-alpine
+FROM node:26.15.1-alpine3.24
 
 WORKDIR /app
 ENV CI=1
