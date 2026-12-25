@@ -28,7 +28,7 @@
 | Trục | Quan hệ với bài | Trang tổng hợp | Ghi chú |
 |---|---|---|---|
 | Chuyên mục | 1 bài ↔ tối đa 1 chuyên mục ([BR-3](./03b-domain-model.md)) | Có (tổng hợp chuyên mục) | Trục chính, hiện trên thanh chuyên mục |
-| Thẻ | nhiều–nhiều | Không có trang liệt kê mọi thẻ; vào qua chip trên thẻ bài/trang bài | Trang thẻ chỉ có khi thẻ gắn ≥ 1 bài đã xuất bản |
+| Thẻ | nhiều–nhiều | Danh sách mọi thẻ ở `/tag` (link ở footer); ngoài ra vào qua chip trên thẻ bài/trang bài | Trang thẻ chỉ có khi thẻ gắn ≥ 1 bài đã xuất bản |
 | Tác giả | 1 bài ↔ đúng 1 tác giả ([BR-4](./03b-domain-model.md)) | Không | Vào qua tên tác giả trên bài |
 | Thời gian | theo tháng đăng | Có (lưu trữ) | Tháng tính theo **giờ Việt Nam (UTC+7)** |
 
@@ -68,7 +68,7 @@
 | **404** | Giữ nhận diện của site; không gọi nguồn dữ liệu. Production phục vụ `404.html` với mã 404 qua `handle_errors` của Caddy ([08 §7](./08-deployment.md)); lỗi khác (vd 502) vẫn là văn bản tối giản |
 | **Sitemap** | Chỉ **canonical content URL**: trang chủ, mọi bài, trang 1 mỗi chuyên mục/thẻ/tác giả, tổng hợp chuyên mục, lưu trữ và mỗi tháng có bài. **Không** có trang phân trang, tìm kiếm, 404 |
 | **robots** | Cho phép mọi robot, trỏ tới sitemap bằng URL tuyệt đối |
-| **RSS** | Một feed toàn site: 20 bài mới nhất, đủ nội dung; khai báo tự động ở mọi trang. Không có feed theo chuyên mục |
+| **RSS** | Một feed toàn site: 20 bài mới nhất, đủ nội dung; khai báo tự động ở mọi trang. Mỗi chuyên mục có feed riêng `/category/<slug>/rss.xml` (20 bài) |
 
 ## 6. Kích thước & giới hạn
 
@@ -92,6 +92,8 @@
 | `/posts/<slug>` | `posts/[slug].astro` | chỉ slug đã xuất bản |
 | `/category/<slug>` · `/category/<slug>/page/N` | `category/[slug].astro` · `category/[slug]/page/[page].astro` | |
 | `/categories` | `categories.astro` | |
+| `/tag` | `tag/index.astro` | danh sách thẻ kèm số bài, `noindex` |
+| `/category/<slug>/rss.xml` | `category/[slug]/rss.xml.ts` | feed theo chuyên mục |
 | `/tag/<slug>` · `/tag/<slug>/page/N` | `tag/[slug].astro` · `tag/[slug]/page/[page].astro` | |
 | `/author/<slug>` · `/author/<slug>/page/N` | `author/[slug].astro` · `author/[slug]/page/[page].astro` | |
 | `/archive` | `archive/index.astro` | |
@@ -106,5 +108,5 @@
 
 ## 8. Backlog (điểm bất hợp lý phát hiện khi lập tài liệu — chưa sửa)
 
-- **Không có trang liệt kê mọi thẻ** (mục 2): chỉ vào thẻ qua chip.
-- **Không có feed theo chuyên mục** ([15 §A4](./15-seo-accessibility.md)).
+Hiện không còn mục nào chưa sửa.
+

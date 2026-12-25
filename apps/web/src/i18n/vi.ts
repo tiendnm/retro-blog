@@ -68,6 +68,8 @@ export const vi = {
   categoryPagedDesc: (name: string, page: number, site: string) =>
     `Các bài viết thuộc chuyên mục ${name} trên ${site} — Trang ${page}.`,
   categoryEmpty: 'Chưa có bài viết trong chuyên mục này.',
+  tagsTitle: (site: string) => `Thẻ — ${site}`,
+  tagsDesc: (site: string) => `Mọi thẻ trên ${site}.`,
   tagHeading: (name: string) => `Thẻ: #${name}`,
   tagDesc: (name: string, site: string) => `Các bài viết gắn thẻ ${name} trên ${site}.`,
   tagPagedTitle: (name: string, page: number, site: string) => `#${name} — Trang ${page} — ${site}`,

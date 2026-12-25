@@ -838,6 +838,26 @@ export async function getAllTagSlugs(locale: Locale = DEFAULT_LOCALE): Promise<s
   return [...new Set(slugs.filter(Boolean))].sort();
 }
 
+/** Thẻ kèm số bài đã xuất bản của một ngôn ngữ (trang /tag): nhiều bài trước, bằng nhau thì theo tên. */
+export async function listTagCounts(
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<(TagRef & { count: number })[]> {
+  const { data } = await directusGet<Pick<RawPost, 'tags'>[]>(
+    `/items/posts?${langFilter(locale)}&fields=tags.tags_id.name,tags.tags_id.name_en,tags.tags_id.slug&limit=-1`,
+  );
+  const bySlug = new Map<string, TagRef & { count: number }>();
+  for (const post of data) {
+    for (const tag of toTags(post as RawPost, locale)) {
+      const seen = bySlug.get(tag.slug);
+      if (seen) seen.count += 1;
+      else bySlug.set(tag.slug, { ...tag, count: 1 });
+    }
+  }
+  return [...bySlug.values()].sort(
+    (a, b) => b.count - a.count || a.name.localeCompare(b.name, locale),
+  );
+}
+
 /** Slug các tác giả CÓ bài đã xuất bản (dựng route tĩnh /author/[slug]) — tác giả chưa có bài không có trang. */
 export async function getAllAuthorSlugs(locale: Locale = DEFAULT_LOCALE): Promise<string[]> {
   const { data } = await directusGet<{ author?: { slug?: string | null } | null }[]>(

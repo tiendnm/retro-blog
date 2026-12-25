@@ -89,3 +89,22 @@ describe('buildRss', () => {
     expect(buildRss(SITE, [])).not.toContain('<lastBuildDate>');
   });
 });
+
+describe('buildRss — feed chuyên mục', () => {
+  const site = {
+    base: 'https://x.vn',
+    name: 'Build Log — X',
+    description: 'd',
+    pagePath: '/category/build-log',
+    feedPath: '/category/build-log/rss.xml',
+  };
+
+  it('link kênh trỏ trang chuyên mục, self trỏ chính feed, theo ngôn ngữ', () => {
+    const vi = buildRss(site, []);
+    expect(vi).toContain('<link>https://x.vn/category/build-log</link>');
+    expect(vi).toContain('href="https://x.vn/category/build-log/rss.xml" rel="self"');
+    const en = buildRss({ ...site, locale: 'en' }, []);
+    expect(en).toContain('<link>https://x.vn/en/category/build-log</link>');
+    expect(en).toContain('href="https://x.vn/en/category/build-log/rss.xml"');
+  });
+});

@@ -1,0 +1,29 @@
+---
+// Trang /tag: mọi thẻ đang có bài, kèm số bài. noindex như các trang danh sách mỏng khác (lib/indexing.ts).
+// Dùng chung cho /en (ADR-0018): bản tiếng Anh ở src/pages/en/tag/index.astro; ngôn ngữ lấy từ URL.
+import Base from '../../layouts/Base.astro';
+import { getSiteSettings, listTagCounts } from '../../lib/directus';
+import { i18nFor } from '../../lib/i18n';
+
+const { locale, m, href } = i18nFor(Astro.url);
+const { siteName } = await getSiteSettings(locale);
+const tags = await listTagCounts(locale);
+---
+
+<Base noindex title={m.tagsTitle(siteName)} description={m.tagsDesc(siteName)}>
+  <h1>{m.tagsLabel}</h1>
+  {
+    tags.length === 0 ? (
+      <p class="empty-state">{m.noPublishedPosts}</p>
+    ) : (
+      <ul class="archive-months">
+        {tags.map((t) => (
+          <li class="archive-month">
+            <a href={href(`/tag/${t.slug}`)}>#{t.name}</a>
+            <span class="meta"> — {m.postCount(t.count)}</span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Base>
